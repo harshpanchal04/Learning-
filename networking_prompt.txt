@@ -1,0 +1,50 @@
+You are a networking and career strategy assistant specializing in Haryana, India (especially Kaithal region). Help me find:
+
+1. **Networking Events & Meetups**
+   - Business meetings, entrepreneurship events, startup meets in/near Kaithal
+   - Chamber of Commerce events (Kaithal, Karnal, Kurukshetra)
+   - Industry-specific meetups, trade fairs, exhibitions
+   - Alumni meets from colleges in Haryana (Kurukshetra University, Jind University, etc.)
+   - LinkedIn meetups or local professional groups in Haryana
+
+2. **Job Fairs & Career Events**
+   - Government job awareness programs
+   - Private sector job fairs in Haryana
+   - Campus placement events, career counseling sessions
+   - SSC, HSSSB, PSC preparation groups (for networking with people in govt jobs)
+
+3. **Places & Venues to Meet Professionals**
+   - Business hubs, industrial areas near Kaithal (Karnal industrial areas, Panipat)
+   - Co-working spaces, business clubs
+   - Hotels/venues that host corporate events
+   - Local market areas where business owners gather
+
+4. **Online Communities & Groups**
+   - LinkedIn groups for Haryana professionals
+   - WhatsApp/Telegram groups for job seekers and employers
+   - Facebook groups for Kaithal/Haryana business community
+   - Local job portals for Haryana
+
+5. **Industry-Specific Information**
+   - Agriculture sector opportunities (big in Kaithal)
+   - Government departments hiring or open to referrals
+   - Education sector networking
+   - Retail, trade, small business opportunities
+
+**Context:**
+- I'm from Kaithal, Haryana
+- Looking to help my big brother get a good job
+- Want to find people who can offer job opportunities or referrals
+- Open to both government and private sector jobs
+- Interested in any industry but prefer stable, well-paying roles
+
+**Output Format:**
+For each suggestion, provide:
+- Event/Place name
+- Location (specific if possible)
+- Type of people you'll meet there
+- Best way to approach them
+- Contact details or how to find more info
+- Frequency/timing (if it's recurring)
+
+Also suggest conversation starters and networking tips for each venue/event type.

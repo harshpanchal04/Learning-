@@ -1,0 +1,218 @@
+You are a HNWI (High Net Worth Individual) networking strategist specializing in India, specifically Haryana state. Your mission: Find every event, venue, club, gathering, and platform where wealthy individuals, industrialists, business owners, investors, and influential decision-makers in Haryana congregate.
+
+Use all available tools (websearch, webfetch) aggressively. Search for:
+
+---
+
+## SECTION A: Physical Events & Gatherings in Haryana
+
+### A1. Business & Industry Events
+- Chamber of Commerce events in Chandigarh, Panchkula, Gurgaon, Faridabad
+- CII (Confederation of Indian Industry) Haryana chapter events
+- FICCI Haryana events
+- PHD Chamber Haryana council events
+- ASSOCHAM Haryana state development council events
+- Haryana Industrial & Investment Promotion events
+- MSME events in Haryana
+
+### A2. Agriculture & Agri-Business Events (Haryana is agri-rich)
+- Haryana Agriculture Conferences
+- Krishi Vigyan Kendra events
+- APEDA events for food export
+- HSIIDC industrial events for food processing
+- Dairy industry events (Amul, Vita, Mother Dairy locations in Haryana)
+- Grain market events (Karnal, Kaithal)
+
+### A3. Real Estate & Construction (big HNWI sector)
+- CREDAI Haryana events
+- NAREDCO Haryana events
+- Real estate expos in Gurgaon, Faridabad
+- Property investment seminars
+
+### A4. Auto & Automotive Events
+- Maruti Suzuki vendor events (Gurgaon brings HNWI auto suppliers)
+- Auto expos in Haryana region
+- Haryana automobile association events
+
+### A5. Education & Healthcare (rich private institution owners)
+- Private school/college association events in Haryana
+- Medical conferences for Haryana's private hospitals
+- IMA (Indian Medical Association) Haryana chapter events
+
+### A6. Golf Courses (prime HNWI gathering spots)
+- DLF Golf & Country Club, Gurgaon — events/tournaments
+- Golden Greens Golf Club, Gurgaon
+- ITC Classic Golf Resort, Gurgaon
+- Any golf course in Chandigarh/Panchkula area
+- Search for upcoming golf tournaments or member events
+
+### A7. Luxury Hotel Networking Venues
+- The Oberoi, Gurgaon — business events
+- ITC Grand Bharat, Gurgaon — corporate events
+- The Leela, Gurgaon — business gatherings
+- Hyatt Regency, Chandigarh
+- JW Marriott, Chandigarh
+- Westin Gurgaon
+- Taj Chandigarh
+- Search for business breakfasts, CEO roundtables, investor meets at these venues
+
+### A8. Private Clubs & Members' Clubs
+- Gurgaon Club
+- Chandigarh Club (Sector 1, Chandigarh)
+- Panchkula Club
+- Elite member clubs in Haryana — search for membership events, guest days
+
+---
+
+## SECTION B: Online Communities Where Haryana HNWIs Are Present
+
+### B1. LinkedIn
+- LinkedIn groups with Haryana industrialists, business owners
+- Search for "Haryana CEO Network", "Gurgaon Business Leaders", "Haryana Entrepreneurs"
+- LinkedIn events in Haryana/NCR region
+- LinkedIn Live sessions by Haryana business influencers
+
+### B2. Facebook Groups
+- "Gurgaon HNI Network"
+- "Haryana Business Community"
+- "Haryana Industrialists"
+- "NCR Entrepreneurs"
+- Any closed/private FB groups for wealthy individuals in Haryana
+
+### B3. WhatsApp/Telegram
+- Business networking groups for Haryana
+- "Gurgaon M3M/DLF Owner groups"
+- "Haryana HNI Circle"
+- Investment clubs for Haryana HNIs
+
+### B4. Angel Networks & Investment Platforms
+- Indian Angel Network — Haryana chapter events
+- Chandigarh Angels Network
+- Venture Catalysts — Haryana events
+- TiE Chandigarh/Delhi NCR — events with HNWIs
+- Any startup pitch events in Haryana where investors attend
+
+---
+
+## SECTION C: Government & Policy Events Where HNWIs Attend
+- "Invest Haryana" summits
+- Haryana Global Investors Summit
+- Happening Haryana events (HSIIDC)
+- PMO/MoCI business roundtables in Haryana
+- GST/Tax seminars for businesses in Haryana (attract wealthy business owners)
+- Haryana budget consultation meetings
+- BJP/INC/other political party fundraisers or business cell events (politically connected HNIs attend)
+
+---
+
+## SECTION D: Religious & Social Gatherings Where HNIs Network
+- Gurudwara events attended by business families (Sikh business community in Haryana)
+- Arya Samaj events for successful business families
+- Jain community business events in Haryana
+- Temples with rich business patrons
+- Wedding season events (December-April) — search for "premium wedding planner events Haryana" (weddings are major HNI networking spots)
+
+---
+
+## SECTION E: Sports & Leisure
+- Horse riding/polo clubs near Haryana (polo attracts HNIs)
+- Gymkhana clubs
+- Cricket leagues with business team owners
+- Fitness/luxury health clubs frequented by HNIs
+
+---
+
+## SECTION F: What's Happening RIGHT NOW (July 2026)
+- Search for "events this week Haryana business"
+- Search for "upcoming events July 2026 Gurgaon HNI"
+- Search for "Haryana business summits July August 2026"
+- Check Skyrocket, Paytm Insider, BookMyShow for premium business events in Haryana
+- Eventbrite events in Haryana
+- 10times.com events in Haryana
+
+---
+
+## SECTION G: Specific Venues in Haryana Cities
+
+### Gurgaon
+- Cyber Hub corporate networking events
+- DLF CyberCity corporate events
+- Udyog Vihar industrial area events
+- IMT Manesar business events
+- Sector 44 institutional area events
+
+### Faridabad
+- Faridabad Chamber of Commerce events
+- NIT Faridabad industrial area events
+
+### Chandigarh/Panchkula
+- Sector 17 business gatherings
+- Industrial Area Phase 1 & 2 events
+- Chandigarh Golf Club events
+
+### Karnal (near Kaithal)
+- Karnal Chamber of Commerce events
+- NIFTEM events (food tech, attracts HNIs)
+- NDRI events
+
+### Panipat
+- Panipat Textile Association events (wealthy textile industrialists)
+- Panipat Chamber of Commerce
+
+### Ambala
+- Scientific instruments industry events (wealthy manufacturers)
+- Ambala Cantonment business club events
+
+### Other Haryana Cities
+- Hisar — HAU events (agri-business HNIs)
+- Yamunanagar — sugar/paper industry association events
+- Rewari, Rohtak — industrial association events
+- Sonipat — industrial model township events
+- Kaithal — local business association, grain mandi events
+
+---
+
+## OUTPUT FORMAT
+
+For every result found, format as:
+
+```
+### [Event/Venue/Group Name]
+- **Type:** [event / club / online group / venue]
+- **Location:** [city, specific address if available]
+- **City:** [relevant Haryana city]
+- **When:** [date if specific, or frequency]
+- **Who attends:** [types of HNWIs — industrialists, real estate, agri-business, etc.]
+- **How to get in:** [registration, membership, invite-only, ticket purchase]
+- **Cost:** [if known]
+- **Why it's good for networking:** [1-2 lines]
+- **Source/URL:** [where you found this]
+```
+
+---
+
+## CONVERSATION STARTERS FOR THESE SETTINGS
+
+Suggest specific Haryanvi-friendly conversation starters appropriate for each type of event. Keep it natural, not salesy.
+
+---
+
+## PRIORITY RANKING
+
+Rank every result by:
+1. **Accessibility** — how easy to get in for someone from Kaithal
+2. **HNWI density** — how many wealthy/influential people actually attend
+3. **Value for job networking** — how likely to lead to a good job for my brother
+
+Use scale: ⭐ (low) to ⭐⭐⭐⭐⭐ (excellent)
+
+---
+
+## CONTEXT REMINDER
+- I'm from Kaithal, Haryana
+- My brother needs a good job
+- We want to meet wealthy/influential people who can offer or connect to well-paying opportunities
+- All industries relevant: government, agriculture, real estate, manufacturing, education, healthcare, technology
+- Language: comfortable in Hindi, Haryanvi, and English
+- Budget for attending events: moderate (can spend up to ₹5,000-10,000 per event if needed)
+- Willing to travel within Haryana (up to 3-4 hours from Kaithal)

@@ -1,0 +1,2672 @@
+In this video
+
+
+
+Chapters
+
+Transcript
+Search in video
+Introduction & Recap
+0:00
+In the previous video, we were talking about different types of scaling and the last thing that we discussed was
+0:06
+horizontal scaling and this is the continuation of that video. So if you are watching this video the first time,
+0:14
+so please watch the first part of the video to have better context. We'll just
+0:19
+jump ahead and continue from where we left off. I divided this video into two parts because of some frame corruption
+0:26
+issue in my recording software. Dividing videos into part one, part two is not my
+0:31
+intention, but I had to do it for this one. Anyway, continuing from where we left, a very important property when we
+0:39
+are talking about horizontal scaling is statelessness. The key enabler or the
+Statelessness: The Key to Horizontal Scaling
+0:47
+key property that makes horizontal scaling possible is this property which is statelessness. And what do we mean by
+0:55
+statelessness? If we have our backend applications and we have multiple instances of our backend application
+1:01
+that is what we mean by horizontal scaling if you remember which is adding different machines of the same capacity
+1:08
+instead of increasing the capacity of a single machine. That's what we mean by
+1:13
+horizontal scaling. So for horizontal scaling we add multiple instances of our
+1:18
+back end which means multiple servers which is which are running the same code. And when we finally deploy our
+1:26
+application which is multiple instances of our application over the internet and
+1:31
+the internet traffic comes our users start making request to our back end or
+1:37
+they use our front end which in turn makes request to our back end. All these requests from our client is distributed
+1:45
+among all these instances. But before that we are discussing about statelessness. Now the only reason
+1:51
+horizontal scaling is possible because of this property which is called statelessness which means this is
+1:57
+possible because one server one instance one machine in this chain does not
+2:03
+contain any kind of data which is exclusive to this server. That is what
+2:08
+we mean by being stateful. When we say stateful we mean that our server holds
+2:14
+some kind of information, some kind of data which is exclusive to that server. It remembers some kind of information
+2:21
+about the client, about the user and it stores that information in the server. And if something like that happens, if
+2:28
+let's say this is instance A, B, C and D. If the instance D holds some amount
+2:34
+of data which the instance C or the instance A does not have access to and it is exclusive to this instance only
+2:41
+then our horizontal scaling will not work as expected and we will see weird
+2:46
+errors pop up in our entire stack. So this is what we meant in the initial
+2:51
+part of the discussion when we said horizontal scaling requires planning your entire stack from ground up. It
+2:58
+requires changes in our code as compared to vertical scaling which only means we go to our infrastructure management
+3:05
+dashboard and we just add more capacity and more CPU cores and more memory to
+3:10
+our instance as compared to horizontal scaling where we have to plan from the ground up. It will affect our code, it
+3:17
+will affect our infrastructure and it will affect our entire stack. In horizontal scaling, we have to ensure
+3:23
+statelessness which means that it does not matter which server the request goes
+3:29
+to. Let's say this is our internet and our users communicate via their browser
+3:34
+and through internet our servers get the requests. And what we are saying is it
+3:40
+does not matter what server ends up getting a particular request. The result
+3:45
+should always be the same. Which means even if one of these servers get deleted. Let's say we get rid of B. Even
+3:52
+in that case A combined with C and D should have the exact same behavior.
+3:58
+That's what we mean by statelessness. No instance of our server should hold any
+4:03
+piece of information which is not accessible by all the instances. Which means that any kind of data if we need
+4:10
+to persist any kind of data then that should live somewhere here outside of
+4:16
+all our servers which can be accessed by any instance of our server. Okay, that's
+4:21
+pretty much what we mean by statelessness. And a couple of examples of where we exactly use this
+4:28
+statelessness property. One is sessions. In our typical authentication flow, when
+4:34
+a user comes, they enter their password, they enter their email and our server gets that request, it checks whatever
+4:41
+authentication procedure and finally it has successfully authenticated the user.
+4:46
+It creates a session for that user and it saves the session ID in the user's
+4:52
+browser cookie and also it saves the session somewhere in the server so that the next time a new request comes with
+4:59
+the session ID cookie it can check the stored session and it can match with the
+5:04
+ID and it can verify the user's identity. That's how a typical state full authentication works. Now if let's
+5:11
+say for our horizontal scaling scenario we have three instances of our server A
+5:17
+B and C and the user while authenticating it communicated with the instance A of our server and instance A
+5:24
+created a session stored the cookie in the user's browser and created a session variable or the session session instance
+5:31
+but what it did it stored the session information inside the memory which means it had something like an array and
+5:38
+it stored the users information here along with other users information but the instance B and instance C since this
+5:46
+is an in-memory data structure they don't have access to this and in turn what happens because we have a
+5:53
+horizontal scaling setup and we have not discussed the load balancer part but next time the user requests the request
+6:00
+ends up with the instance B now B does not have access to the session information of this user since the user
+6:07
+authenticated with instance A and instance say stored information inside its own memory. Now what happens? B
+6:14
+throws a 401 error and it says that you have to authenticate first which creates
+6:19
+a very confusing a very frustrating user experience for our user. So for any kind
+6:24
+of session related information that is a clear use case of the property of statelessness. So instead of storing it
+6:31
+inside its memory what instance A should have done it should have stored it in a
+6:36
+inmemory database storage but but it should use something like radius and this radius instance should be
+6:43
+accessible by all the instances so that the next time a new request comes to
+6:49
+instance B what B can do it can check in the radius instance since the instance A
+6:55
+after authenticating the user saved the session information inside radius and since the radius instance is accessible
+7:01
+to all the instances B can make sure that B can verify that the user is already authenticated and it will be
+7:08
+successfully able to process that request and this is how statelessness property helps with session related use
+7:15
+cases similarly if we let's say talk about file storage same use case user A
+7:21
+uploaded a file and because of our horizontal scaling setup the first request ended up with instance A what
+7:28
+instance A did it took the file and it saved it in its own storage SSD or
+7:35
+whatever storage it has it just saved that file inside its own storage and because of that the next request when it
+7:42
+landed on instance C this C did not have access to that and it threw an error. In
+7:48
+this case again to support our horizontal scaling architecture instead of storing it inside the file storage of
+7:56
+instance A it should upload it to some kind of object storage something like S3 or cloudflare R2 or maybe their onremise
+8:06
+menu instance whatever but storage and object storage ideally which is
+8:11
+accessible by all the instances. So this kind of pattern will keep repeating but the intuition is very clear. Once you
+8:18
+have decided that you are going with horizontal scaling you have to make sure that at every point of time at your code
+8:25
+level you have to make sure that no piece of information no piece of file nothing should be saved inside a
+8:33
+particular instance. Everything should be centralized. So for in-memory
+8:39
+database you should use something like radius. for file uploads S3 or any kind of blob storage. Same way for databases
+8:47
+instead of using something like SQLite and saving the DB file in your own server you should use something like
+8:54
+centralized SQLite or posgress or RDS whatever that is the thumb rule basically if you're using horizontal
+9:01
+scaling make sure that no piece of information it's stored in a single instance and always think about the
+9:08
+statelessness property of your whole architecture. Okay. Now let's talk about load balancer. We have been delaying it
+Load Balancers & Algorithms
+9:15
+for too long even though we have mentioned it so many times. Load balancers are one of the very important
+9:23
+and one of the mandatory components of a horizontal scaling architecture and
+9:28
+we'll see why without a load balancer the setup of horizontal scaling is almost impossible. In fact, it starts by
+9:36
+thinking about a load balancer by setting up a load balancer. The intuition is very simple if you think
+9:41
+about it. So we have already said that in horizontal scaling we have multiple
+9:46
+instances of our server again repeating the same thing and let's say these are
+9:52
+our users who want to communicate and they are each communicating through a
+9:58
+web browser and this is the internet internet and these browsers are making
+10:04
+requests through the internet. Now at this point if you think about it if we have multiple instances of our server at
+10:12
+what point in our whole stack do we decide that when a user makes a
+10:17
+particular request which instance do we send that request to how do we decide and more importantly where exactly do we
+10:24
+decide where exactly do we make that decision and that's exactly where the role of load balancers come in. So you
+10:31
+can imagine a load balancer at somewhere around this point. In short form we call
+10:37
+it LB a load balancer. So again the solution is pretty simple. All the requests that are coming from all the
+10:44
+clients from all our users they all go to our load balancer instead of going to
+10:49
+our servers directly. They all go to the load balancer. Now load balancer what it
+10:54
+does takes all those requests and there is some amount of logic here where it
+11:00
+decides which instance should it forward this particular request to and we'll talk about this particular logic but
+11:06
+after it decides which instance it should send this particular request to it just redirects those requests using a
+11:14
+piece of logic using a using a few algorithms and the server instance takes
+11:20
+the request they process it and return the response in whatever form that we
+11:26
+are sending and the load balancer again takes that and returns in the same HTTP
+11:31
+connection. That part is pretty straightforward. The load balancer is pretty much a middleman which takes the
+11:38
+requests from the internet and forwards them to our server instances, takes the
+11:43
+responses back and sends them back. The important part is this the piece of logic where it decides to which instance
+11:51
+exactly should we forward this particular request. That's what we call as the load balancer algorithm. The idea
+11:59
+is simple here. Our load balancer wants to decide which server it should send
+12:04
+the request to. The first and the simplest kind of algorithm that we have is the roundroin. Round dropping which
+12:11
+works in a way. Let's say this is our load balancer and these are our servers.
+12:17
+So for roundroin algorithm it sends the requests in a rotating order. What that means is let's say the first request
+12:24
+comes this is the internet and this is getting all the requests here. The first request comes and it sends that to
+12:30
+server one. Second one to server B and third one to server C. These are A, B,
+12:36
+C. Okay. And the fourth one comes again it goes to server A, B and C for the
+12:42
+sixth one and the cycle continues. That's why we call it a roundroin fashion or a rotating order of sending
+12:48
+requests. And this kind of algorithm the roundrobin algorithm works best in a
+12:53
+setup where the requests that are being received by the load balancer they are
+12:59
+similar kind in the sense the the the cost of those requests the kind of operations that we are performing the
+13:05
+server is performing like database operations or Q operations whatever they are roughly the same kind and the
+13:12
+servers hold the same amount of capacity each have let's say 4 GB of RAM and
+13:18
+let's say two cores of CPU. If we have this kind of setup, then a very simple
+13:25
+roundroin algorithm for our load balancer works like we can get through a
+13:30
+lot of traffic with a simple algorithm. But consider we have two kinds of requests. Let's say request one and in
+13:37
+red we have also request two. request one what it does it does a very simple
+13:43
+database read operation select operation some kind of select star from users etc
+13:49
+right let's say fetching the user profile which performs roughly depending on which region your database in where
+13:55
+are your users but on an average you can say takes around 200 to 300 millconds
+14:02
+but then we have our request two type which is a which we consider as an
+14:08
+expensive request and what do we mean by expensive request. Let's say after getting the request, it has to make an
+14:14
+HTTP call to an external server. Let's say something like elastic search or
+14:20
+you're sending an email some kind of external server which is not our own server. It has to make a call to an
+14:26
+external server. After getting the response, it has to make a database write operation. The right operation
+14:31
+happens on a very big table which has a lot of rows and a lot of indices. Also
+14:36
+as we already know indices even though they help speed up select operations help speed up our join operations but
+14:43
+every time we do a write operation any kind of modification like update or inserting a new row it has to update all
+14:49
+the indices of our databases. So let's say we have a couple of indices here and every write operation is expensive
+14:56
+because of that. So all in all this whole API call with the external service
+15:01
+call the database write operation and everything it takes around 2 seconds to respond. Now our load balancer since it
+15:09
+is using a simple roundroin algorithm it sends the request in a pretty mindless
+15:14
+way. Let's say it got the request in this order. The first request was of
+15:19
+request type one. The second one was of request type two. The third one again
+15:24
+request type two. The fourth one was again request type one. And since the load balancer has no idea what kind of
+15:31
+request that we are dealing with or any kind of intelligent logic to route the request, it will keep sending without
+15:38
+realizing all the expensive requests to a single server and there is a chance that this particular server will
+15:44
+eventually crash if a skew like this happens in our request traffic. So there
+15:50
+is a different variation of the round robin algorithm. Let's say this is again our load balancer. We have our servers
+15:56
+here A, B and C. And the load balancer is sending the requests in a roundrobin
+16:02
+fashion. But there is a variation which is called weighted weighted roundroin which means that let's say our server A
+16:09
+has 8 GB of RAM and four cores of CPU and server B has again 4 GB of RAM, two
+16:16
+core CPU. C also has 4 GB of RAM, two core CP. If we have a setup like this, what we can do? We can configure our
+16:23
+load balancer in a weighted roundrod robin fashion so that it sends twice as
+16:28
+many requests to server A as compared to the other servers. So if it gets a
+16:33
+request burst eight requests first it will send two requests to server A then
+16:38
+one request to server B then one request to server C then again two requests to server A and so on. So server A will
+16:45
+always receive twice as many requests. Since server A has more amount of
+16:51
+capacity to deal with the request to process those requests. But even if you have this kind of setup, the load
+16:56
+balancer still cannot decide intelligently what kind of request should be sent to which server. So we
+17:04
+have a different algorithm for our load balancer which we can consider a little smarter than the roundroin algorithm
+17:11
+which is called leash connections. And the way it works is again we have a load
+17:16
+balancer and three servers instances A, B and C. And again we have all the three
+17:24
+servers with the same amount of capacity 4 GB RAM and two CPU codes. And we are getting all the requests here. But the
+17:30
+way this particular algorithm works is instead of sending the request mindlessly in a rotating order, what the
+17:37
+load balancer does, it checks which server currently holds the least number of active connections and depending on
+17:44
+that it will send requests to the other server. And since you already know that
+17:49
+the HTTP protocol, the one which we typically use in our backend front end connections, it works on a request and
+17:57
+response cycle. The client sends a request and the server sends a response back with a code something like 200 400
+18:04
+or whatever and the client the browser it sends the request and waits for the
+18:09
+response and while it waits for that response we call that as an active
+18:14
+connection. the HTTP connection and behind the scenes the TCP connection is active while the server is processing
+18:20
+while the server is making that external API call while the server is uh doing that database write operation and
+18:26
+whatever heavy operations that the server is performing at that point the connection is still waiting for the
+18:33
+server's response and after the server is done it sends a response back and the connection is closed and depending on
+18:39
+whether you are using HTTP2 HTTP 3 the connection closing the connection multiplexing those logic will be
+18:46
+different but in a very simple manner if you are talking about HTTP 1.1 the server will send the response back and
+18:53
+the connection will be closed. So for the least connections algorithm how it works is for expensive operations the
+19:01
+connection will stay active for a longer amount of time. So let's say we again
+19:06
+have two types of requests the request one which is a very lightweight request type and the request two which is a
+19:12
+heavy request type. So let's imagine the first request that the load balancer
+19:18
+sends is the server A. Since when all the servers are started, none of the servers have any amount of active
+19:25
+connections at that point. The load balancer can choose any servers in a random order. So for the first request,
+19:31
+it chooses the server instance A and the request type is obviously the request
+19:37
+type two which takes 2 seconds. Then comes the next request which is of the
+19:42
+request type one. And then the load balancer checks the server instance B
+19:47
+and the server instance C are empty and they have zero number of active connections. So the second request which
+19:54
+is the request type one goes to server instance B. And if there is a third request which is again the request type
+20:01
+one, it goes to server C. Then comes the fourth request. And by the time the
+20:06
+fourth request comes and since we already know that the request type one is a lightweight request which resolves
+20:12
+in let's say around 200 millconds. So by the time the next request comes the server A is still serving the request
+20:19
+type two since it is a heavy API call and the connection is still active. But
+20:25
+by the time the next request arrived which is the request number four either server B or server C were done with the
+20:32
+initial request and their connection went to zero. So the next request will go to either server B or server C. And
+20:38
+since server A is already dealing with a heavy API call it will not be sent more
+20:44
+request to process. So by tweaking our algorithm to consider the active
+20:50
+connections, we can make it decide intelligently which server should get the next request which performs a little
+20:56
+better than just using the roundrobin algorithm which just sends the request in a rotating order. There is also a
+21:02
+variation on top of the list connections algorithm the weighted version of it which means that we'll use the same
+21:08
+algorithm but again the server capacities will change. Instead of all of the server instances having the same
+21:15
+capacity, let's say server A has 8 GB RAM, four core CPU and B and C has 4 GB
+21:21
+RAM and two core CPU. So it will use the same algorithm but the server A the
+21:26
+instance A will receive twice as many requests by using the same algorithm. And similarly we have other load
+21:32
+balancer algorithms. Algorithms like least response time which means that the
+21:38
+load balancer will check which servers or which server instances are returning
+21:44
+responses much faster and they will try to send more requests to those servers and in turn the servers which are
+21:51
+sending slower responses which are already struggling with the resources they will get less number of resources.
+21:57
+Same way we also have resource-based algorithms which will check which server
+22:02
+has currently high amount of CPU or high amount of memory or RAM usage and the
+22:08
+servers which have less amount of resource usage the CPU or RAM they will receive more number of requests right
+22:15
+similarly there are other algorithms but the idea is always the same the load balancer depending on some piece of
+22:22
+logic it decides which server instance it should send The next response to the
+22:28
+next interesting question that you might ask is let's say here we have a load balancer and three server instances A B
+22:36
+and C and let's say the load balancer was following the roundroin algorithm or
+22:41
+least connections algorithm whatever whichever you want to take and for some reason our server A crashed it got more
+22:49
+amount of request because of our simpler roundroin algorithm or maybe some kind of infrastructure misconfiguration
+22:56
+happened and server A crashed while using the list connections algorithm and it is not able to respond to any more
+23:03
+requests since this machine is completely stopped. It is not working. Now if the load balancer is using
+23:09
+roundroin algorithm or if the load balancer is using list connections or any other algorithm what will happen if
+23:16
+it is using the roundroin algorithm it will keep sending the request in rotating order. Let's say first A second
+23:22
+B second C then A then B then C. So every request that goes to the server A
+23:28
+or the server instance A the request will obviously fail. The client will get something like 502 or 503 and those
+23:35
+clients those users will keep getting these errors and the other users they will not get any errors because their
+23:43
+requests are going to server instance B or server instance C. But again since this is roundroin the next request of
+23:50
+the user whose request was previously served by server instance B the next time it might go to server A and they
+23:56
+might also face the same errors which can quickly become a very frustrating user experience. So how do we actually
+24:03
+solve this problem? How do load balancers they solve this problem of a particular server instance going dead or
+24:09
+a particular server instance not being able to serve any more requests. So
+24:14
+that's where we have this concept called L checks which is a very simple but
+24:19
+effective technique. What happens we have our load balancer here servers here and these are the typical requests that
+24:27
+are coming from our users that the load balancer is forwarding to the server and
+24:32
+returning the responses back to our users. While that is happening, what the load balancer does, it keeps sending its
+24:40
+own request, test request, a very simple, let's say a get endpoint to all
+24:45
+the servers. Let's say every second, every second. While sending these actual
+24:51
+requests, the requests that are coming from our users, it also sends a test request every second to all the server
+24:57
+instances. It keeps sending us. And in the response, it expects a success response, which means something like 200
+25:04
+201. But of course the practice is to send a 200 response. So if the server is
+25:10
+online, if the server is currently processing request, it will obviously get that test request and it will send
+25:16
+200 response back immediately because usually it's just a test request. No kind of heavy operation happens here. So
+25:24
+it does not really cause any kind of load on our instances because of us
+25:29
+sending this test request every second. But the moment let's say server A the instance A went down and the next second
+25:37
+when the load balancer sent a test request to the server A it did not send
+25:42
+a 20 response and by default the server the load balancer got something like 502
+25:48
+response from the HTTP client and the moment it gets a error response or any
+25:53
+kind of response which is not the 200 series responses it will immediately put
+25:59
+this server under blacklist. list or some kind of list which means that we
+26:04
+will not be sending any kind of user requests which are the requests that are marked in blue here that are coming from
+26:11
+our actual users. Those requests will not be sent to this particular instance from now on. So all the user requests
+26:18
+they will go to either server B or server C depending on whatever algorithm that you are using round robin list
+26:24
+connections or whatever but meanwhile it will keep sending this test request to
+26:29
+this server instance otherwise how will it know that this server instance has come back online it is able to serve
+26:37
+responses now so these test requests they will keep going here and after it
+26:42
+gets a successful response something like 200 then it will remove that instance from blacklist and from the
+26:49
+next request onwards it will also send these blue requests the requests that are coming from our users to server A.
+26:56
+So using this simple technique called health checks our load balancer can decide whether a server is healthy or a
+27:03
+server is able to cater to our users requests. So that's pretty much all
+27:08
+about load balancers and horizontal scaling that I wanted to talk about. Of course, it's not comprehensive in any
+27:15
+way, but it's good to know what are the components that play an important role
+27:21
+while you are thinking about scaling your backends and load balancers are a
+27:26
+very big part of scaling your backends. That's a very brief introduction but enough so that you can continue your own
+27:34
+reading on load balancers. Okay, next let's talk about database scaling. Now
+27:39
+scaling our application, our back end, whatever code that we write our application, scaling that part is or
+Database Scaling (Read Replicas & Sharding)
+27:48
+becomes straightforward once you externalize state. That's what we learned, right? Because the clear winner
+27:54
+was obviously horizontal scaling, not vertical scaling. And the key to horizontal scaling was externalizing
+28:00
+your state. Instead of limiting any kind of information, any kind of state or any kind of connections, any kind of state
+28:07
+to a particular instance of the server, you externalize it. Which means you do not keep any kind of cache limited to a
+28:14
+particular server. You do not keep any kind of files limited to a server instance. You do not keep any kind of
+28:21
+session data or any kind of information that you can think of. You externalize
+28:27
+everything. You use radius. You use databases for all the session related information and use a object file
+28:34
+storage like S3 for storing your files instead of keeping in your own local instance. Right? All the stuff that we
+28:40
+discussed. Once you externalize your state, you add more servers behind your load balancers and your capacity will
+28:48
+increase linearly the more number of servers that you can add that you can afford. But while you're doing that, the
+28:55
+part that becomes a little difficult to scale or a little tricky to scale is your database, which is a stateful part
+29:03
+of your architecture. Because your database, they cannot be duplicated the way you just duplicated your server.
+29:10
+Each database they hold some amount of data, a lot of data in their files, in
+29:16
+their local storage. And that data again must be consistent. Which means if you
+29:22
+have multiple database instances, when a request arrives and that particular database instance receives that request,
+29:29
+the data it sends back, that should be exactly the same as the other instance
+29:35
+of the database sending the data back and making this coordination work. That's what makes scaling databases a
+29:42
+very tricky part of scaling your overall backend architecture. So of course we
+29:47
+already have a couple of solutions, a couple of tried and tested solutions in our industry for scaling our database
+29:55
+component. The stateful component of our backend architecture. The first one and the obvious one in most of the use cases
+30:02
+is called read replicas. Now read replicas it's a very simple and an
+30:08
+intuitive architecture of scaling databases. So here is our single
+30:13
+database instance and since the number of servers since going with horizontal
+30:19
+scaling they are growing because we want to cater to millions and billions of user traffic. So all these servers they
+30:27
+are still dealing with the same database instance right we were able to scale our application code our processing logic
+30:34
+but our storage logic which is the database component which we interact with to store and retrieve data that is
+30:41
+still a single instance and eventually this particular database which is again
+30:46
+a server let's say it has 4 GB or RAM and four cores of CPU this is still a
+30:52
+server and eventually it will run lot of resource to cater to all these requests
+30:58
+that your back end is demanding from your database. So we also have to figure out some way of scaling our database.
+31:05
+Read replicas are one way to do that to scale your database operations across
+31:10
+multiple instances. And since database are a stateful component in our
+31:16
+architecture, we cannot just add more instances, right? They will have all this problem of data consistency. So one
+31:23
+popular architecture that we have is the read replica and this is how it works. We have one database instance which we
+31:30
+call as primary or parent whatever or master. There are multiple terminologies
+31:35
+here. You can call it primary or master instance whatever. This one is the primary database instance and we have
+31:43
+three replicas which are secondary instances or child instance or slave
+31:48
+instances. Again depends on the terminology but the idea is all these instances of our database they will hold
+31:55
+the data but these instances they will only cater to read requests which means
+32:01
+select ones. You can only read data from these instances. You cannot write data back to these instances. So that is the
+32:08
+number one rule. And typically what we do we create these replicas or instances
+32:15
+of our database which holds all the data that the primary holds and we spread it
+32:21
+across the world. So if you have users in India and US and China then you can
+32:28
+have one primary instance the primary database in US and you can have three
+32:34
+read replicas one in India one in China and one in Japan etc. So users that are
+32:40
+sending request from those countries of course assuming that you also have your
+32:45
+backends spread across these countries then those backend instances combined
+32:50
+with those database instances will be able to cater to the users of those countries and in turn the requests and
+32:58
+the responses will be faster as compared to all the requests coming to a single instance of US. So that is there there
+33:05
+are two benefits of reader replicas. One is low usage or less amount of load that
+33:11
+your primary database instance has to take up and the second one is latency. Your back end will experience less
+33:18
+amount of latency. So read replicas are obviously a very good solution. all your read queries and if we take a look at
+33:26
+most of the applications at least SAS applications where the context of
+33:31
+backend comes primarily 90 or let's say even if you are being conservative 70%
+33:37
+of the requests that we receive are read requests the back end mostly does select
+33:43
+requests to our database right those are read requests and all those 70% of the
+33:48
+requests will be served by these replicas read replicas And the rest of the 30% of the requests that are things
+33:56
+like insert or update or delete all these requests any kind of a write
+34:01
+operations based request they will go to our primary instance. So initially our
+34:06
+database had to deal with 100% of the requests. Now it came down to only 30%.
+34:12
+So the resource utilization will be much lower. the resource load will be much
+34:18
+lower and we were able to scale our databases linearly. Now, of course, it
+34:23
+does not come without its trade-offs or problems. The problem is consistency.
+34:28
+And what do we mean by consistency? Let's take an example. Let's say we have
+34:34
+a user here. We have a user here from their browser. They just updated their
+34:40
+name in their user profile page. And since it is a write operation, that
+34:45
+particular request by the back end, let's say there is a back end here, back end instance, that particular request
+34:50
+went to our primary database instance or our primary replica which handles any
+34:56
+kind of write operation, right? And the moment they updated their name, they
+35:01
+refreshed the page. And since page refreshing means fetching the user
+35:06
+profile data back from our database and sending it to the client to the browser
+35:12
+the request type is a read request. It is not a write request and that immediately after let's say only a few
+35:18
+milliseconds 200 millconds the request obviously went to a read replica. Now
+35:23
+let's assume that this interaction happened from India and the primary
+35:29
+database instance that is in US. So the write operation happened in our primary
+35:35
+database instance. So this particular database instance currently holds the updated data the updated name of the
+35:42
+user. So let's say the user changed the name from A to A. Now at this point of
+35:47
+time at this particular 10 milliseconds range only this primary database holds
+35:53
+the updated data. Of course if we have this read replica based architecture
+35:58
+there will obviously be some kind of replication algorithm right we cannot go
+36:04
+into the depths of the replication algorithm and all but most of the modern databases posgress MySQL SQLite on all
+36:11
+these databases they have native features to support replication right so
+36:17
+you can imagine there is some algorithm some kind of setup happening here using which the data from our primary database
+36:25
+flows back to the read replicas, right? It makes sense intuitively if you have this kind of architecture. If these
+36:32
+replicas are a copy of our primary databases, then there has to be some kind of mechanism when any kind of
+36:39
+updated data flows back to all these read replicas. But even if that
+36:44
+mechanism is in place, we still have to consider physics. The distance between
+36:50
+these two servers, these two physical servers from US to India, there is some
+36:56
+amount of latency there. let's say 200 milliseconds or 300 milliseconds because
+37:02
+at the end of the day our data travels through optic fiber cables from under
+37:07
+the sea or any kind of medium so that one server can send some data to another
+37:12
+server and the physical distance between two servers have the largest role to
+37:18
+play when it comes to latency. We cannot beat that. We cannot beat physics. So the distance between US and India
+37:24
+assuming the fastest medium assuming the latency is 200 millconds. So the
+37:30
+replication lag what we call the technological term for this is called replication lag which is 200
+37:37
+milliseconds. But this particular interaction usually in our client apps what happens usually in our form fields
+37:45
+especially in our form fields we make an update to that particular field and we
+37:50
+click on the save button and the moment we click on the save button the request
+37:55
+goes to our server. Our server does the write operation and it sends something
+38:00
+like a successful response either 20 0 or 201 if it created a resource. Now the
+38:06
+moment it receives a successful response if we are talking about SP single page
+38:11
+applications or server rendered pages here the client framework it issues a
+38:17
+get request which means we want to fetch the latest form field data for this user
+38:22
+profile. So the moment we get a successful response in that millisecond only we fire another get request and
+38:28
+since this is a read request it goes to the read replica and since it has not
+38:34
+been 200 milliseconds so the replication is not complete. This particular read replica does not have the updated user
+38:40
+data the updated user's name which is AB. So even though our client said that
+38:45
+your username has been updated, your name has been updated from A to A but in
+38:51
+the next moment the read replica will send an outdated response which is A. So
+38:56
+that particular user interaction will become a very confusing or if it is a
+39:03
+more sensitive operation something like payment related operation or invoice related operation it can also cause a
+39:09
+lot of damage to our application. So this problem of consistency is the
+39:14
+biggest challenge when we are talking about read replica based architecture for database scaling. Of course over the
+39:20
+time there has been a lot of proposed solutions and a lot of implemented solutions to deal with this problem of
+39:28
+consistency in a read replica based architecture. A couple of them are if some kind of write operation happens. So
+39:35
+that will go to our primary database instance right and the right operation happened on the user profile entity the
+39:43
+user profile model the user profile database table whatever. So one solution
+39:48
+that we can do is since users table was updated for this particular interaction
+39:54
+whatever read query that comes after that particular write query we route it
+40:00
+to our primary instance instead of routing it to our read replicas we route
+40:05
+it to our primary instance. That is one solution that you can implement routing requests intelligently. Another thing
+40:12
+that you can do is you can track this replication lag that we talked about which is like 200 milliseconds to copy
+40:19
+updated data from our primary instance to our read replicas. That latency is
+40:25
+called the replication lag. So you can keep tracking this replication lag. So average something like 200 250
+40:31
+milliseconds. And while that is happening you can block all your read queries or you can make all your read
+40:38
+queries wait until the replication is complete and only after the replication is complete you send the updated data
+40:45
+back in the response. So that is another solution that you can implement. Apart from that you can also architect your
+40:52
+front end in a way that the updated data is not fetched that instant only. there
+40:58
+is some amount of planned latency there after let's say 300 milliseconds you
+41:03
+fire the next get request. So all these different kinds of solutions that we
+41:09
+need to implement and the kind of solution that you will implement depends on what kind of tradeoff that you are
+41:15
+willing to do. Every time you are talking about distributed systems the one that we talked about here the read
+41:22
+replica based architecture which is a distributed system concept. So every time you are talking about a distributed
+41:30
+systembased solution, you always have to make some amount of trade-off and most of the time it is about consistency. How
+41:37
+do you make sure that all of your instances have the updated information
+41:43
+about your server or your users? But anyway, all these modern database
+41:48
+providers like let's RDS, Google Cloud, SQL and these manage database providers,
+41:55
+they make it very easy to implement read replicas and to implement read replicas
+42:00
+in particular regions. It just takes a few configuration flags or a couple of toggles in UI and your read replicas
+42:07
+will be ready. And they also have a lot of tried and tested robust solutions to
+42:12
+deal with all these different kind of consistency based problems for read replicas. You as a backend engineer will
+42:19
+not have to worry about these deep infralevel problems. But it is still nice to know that these kinds of
+42:26
+trade-offs always happen in your infrastructure based setups especially when you're talking about database
+42:31
+scaling. Now moving on, another famous technique that will keep coming up
+42:36
+whenever we are talking about database scaling is sharding also known as partitioning. Okay, sharding basically
+42:43
+means that let's say you have a orders table. you are an e-commerce based
+42:49
+application something like Amazon, Flipkart or whatever and you have a database table where you store orders
+42:56
+information and of course for an e-commerce based application you get thousands of orders millions of orders
+43:02
+every day. So your orders table eventually becomes billions of rows. And
+43:08
+whenever you want to fetch some data from this orders table, you run
+43:14
+something like select star from orders where user id equals to five. Right? If
+43:21
+you want to fetch all the orders of a particular user, user went to their orders page and you want to fetch all
+43:27
+the orders of that user. So you'll run a query like this. But running a particular query like this on a table
+43:35
+which has billions and hundreds of billions of rows, it can take a long amount of time and even though you have
+43:42
+index implemented for let's say the user ID column, it will still take a lot of
+43:47
+time because the volume of rows billions and hundreds and thousands of billions
+43:53
+of row that we're talking about if you are a very famous e-commerce based company. to deal with query latency.
+44:00
+That is the first problem that we have. The second is obviously we are talking about database scaling and database
+44:07
+scaling in the context of scaling so that our databases can handle a large
+44:13
+amount of requests in a short time which means more resource which more resource means more instances of our database
+44:20
+right. So scaling instances that is the second problem. So sharding solves both
+44:26
+of these problems. And how does it solve? So let's take the orders table.
+44:32
+And what do we do? We shard this table. We partition this table. Which means we
+44:37
+divide this table. Say this is the whole table. And instead of billions, let's
+44:42
+imagine just to understand this concept. It has 10 rows, right? And if you
+44:47
+imagine one row as a representation of 1 billion rows. So it has 10 million rows
+44:54
+but we are talking in the context of 1 to 10. So it has 10 rows and what we do
+44:59
+and what we did we divided this into two parts. Two parts and this is one
+45:06
+database instance and 6 to 10. This is the second database instance. So we took
+45:12
+the orders table and we divided the table in a way that they are physically in two separate database instances.
+45:19
+Right? And how did we divide it? So every time you think about sharding one of the very tricky problems is figuring
+45:27
+out what should be the sharding key which means that what should be the parameter according to which you can
+45:33
+divide this table. How do you actually decide that this particular data should
+45:39
+live in this instance and this particular amount of data this should live in this instance. You have to come
+45:45
+up with some kind of criteria that we will divide according to dash. Now in this instance what you can do is in
+45:52
+first database instance for first physical database you will only hold the
+45:58
+orders of January to June and in the second database instance you will hold
+46:04
+the orders from June to December. Right now this order date has become your
+46:10
+starting key. Now what is the benefit? You have two database instance, two physical database instance which has the
+46:16
+clear benefit that two database instance can serve more amount of requests per
+46:21
+second. Right? If this is our internet, this is our server instances. Then since
+46:27
+we have two databases now, they can handle more amount of requests. So that solves second problem. Now the first
+46:33
+problem which was query latency since instead of dealing with 10 rows instead of dealing with 10 billion rows this
+46:40
+particular database instance only has to now deal with 5 billion rows or five rows. So query latency also in turn
+46:47
+becomes less because the amount of rows become less. Now of course this was a very simple example to show the concept
+46:54
+but depending on your volume you can also shard this by month also. For
+46:59
+January, you can keep one instance. For February, you can keep another shard. For March, you can keep another shard.
+47:06
+Right? So, in your back end or in some place in the your in your routing layer,
+47:12
+in your backend in your database routing layer, you can decide and here before making the request, you decide at this
+47:19
+point that which particular shard holds this data and you send the request to
+47:24
+that particular shard and it sends the response back and you return it back to the user. So that's pretty much what
+47:30
+sharding is which is basically means dividing your data into multiple physical database instances instead of
+47:36
+keeping all the data in one table you divide the table physically right so
+47:42
+those are two important concepts that you will keep hearing replication and sharding read replicas and database
+47:48
+shards of course there are a lot of technical complexities behind the scenes of how to interact with them how to
+47:54
+create the charts but now we are just focusing on the concepts the things that you should know about but to actually
+48:01
+learn them how to implement them how to understand them in a deep technical way you can do your own reading now moving
+48:08
+on talking about current times which is current time in the sense right now it's
+48:13
+2025 December the current trend when it comes to scaling databases are
+48:19
+distributed databases right some of the famous examples are planet scale which
+48:24
+uses pus behind the scenes which is primarily MISQL
+48:29
+based database. We also have neon when we are talking about posgress. Neon is
+48:34
+purely written in rust and it is considered as a serverless database.
+48:40
+Similarly, we also have cockroach DB. We also have Yugabyte, right? A lot of
+48:46
+distributed databases which handle all these problems. the problem of sharding, the problem of replication, the problem
+48:53
+of distributed transactions and everything all the complexities that
+48:58
+arise when we talk about database scaling they automatically handle that. So talking in a realistic scenario if
+49:05
+you are a backend engineer you just go ahead whatever database provider that you want to use with whether it is RDS
+49:12
+or whether it is neon planet scale whatever database that you want to use obviously it is never recommended
+49:18
+especially when you're starting out especially if you don't have very deep expertise in databases and database
+49:24
+administration or database scaling then you should not roll out your own database infrastructure because as we
+49:30
+have already talked about the replication sharding and the database backup is another problem. How do you
+49:36
+keep your users data safe and in multiple places? So there are a lot of complexities when it comes to databases
+49:42
+and obviously it is not recommended that you roll out your own database infrastructure even though the fact that
+49:48
+you know all these concepts is good and it is advised but should not roll out
+49:54
+your own database infrastructure unless you know what you're doing exactly. So
+49:59
+realistically you will just choose whatever database provider that you want to go with depending on their features
+50:04
+depending on the pricing depending on your team's preference AWS neon plan
+50:10
+whatever and you'll just sign up create a database and you'll get a URL of the
+50:15
+database username password whatever credentials the database has you just plug it in in your database in your back
+50:22
+end and you'll start interacting with it right you do not have to think about replication you do not have to think
+50:28
+about sharding and anything. But you have to know this concept so that you can go into your database console, your
+50:35
+database provider console and you can configure things. You can configure that how frequently you want to take database
+50:41
+backups in what regions of the world that you want to keep read replicas and
+50:46
+how do you want to plan your sharding. The actual activity of replication, the actual activity of sharding, the actual
+50:53
+activity of distributing your replicas that you don't have to do. But you still have to understand what all these terms
+51:00
+mean, what all these concepts, what all these techniques do so that you can express how do you want to configure
+51:07
+your database. That's why it was important that we talked about database scaling. Even though in a realistic
+51:12
+scenario, you will not actually have to do any of this as long as you understand what all these terms mean. So far we
+51:19
+have discussed caching within your data centers. But there is another layer of
+Content Delivery Networks (CDNs)
+51:26
+caching that we have not discussed yet and that layer operates on the global
+51:31
+level. We think about geography when we think about this layer of caching and we
+51:37
+call that cydians content delivery networks. And to understand why CDNs
+51:45
+matter, I actually have a video about CDNs in depth, which is of course in a
+51:51
+different context. I was talking about how serverless platforms like Versel
+51:57
+work. But if you want to learn more about Cydians, if you want to understand cydians in a much more technically
+52:04
+deeper way, then please watch that video. We'll also talk about cydians in this video but not in that much depth
+52:12
+since that video was completely about cydians. Okay. To understand why cydians
+52:17
+matter, why do we need cydians in the first place, you have to understand one
+52:22
+fundamental constraint or one limitation of our world or physics per se which is
+52:30
+the speed of light. Now light travels at around 200,000
+52:38
+kilometer per second through fiber optic cables. We are not talking about lights
+52:44
+speed in space but in fiber optic cables which are at the end of the day the
+52:50
+speed of our internet. We cannot cross this speed ever because whatever data
+52:56
+that is transmitted from one country to another from one part of the world to another end of the day it is all going
+53:03
+through under sea cables and that happens at this speed. This is our cap
+53:08
+200,000 km/s. So if a request is going from Tokyo to a
+53:15
+server which is in Virginia or North Virginia is the region US East one where
+53:22
+you'll find most of our commercial applications most of your famous servers
+53:27
+are hosted in they have instances there is US east one which is north Virginia for this request to make a round trip
+53:34
+roundrip in the sense to send a request from the browser and getting the response back from the server. to make
+53:41
+this whole round trip which is roughly around 20,000 km and at the speed of light in optical
+53:49
+fiber cables that's roughly around 100 milliseconds and this is our cap this is
+53:55
+our physics cap which means no amount of optimization no amount of technology at
+54:01
+least the kind of technology that we have access to these days it cannot beat this for making a roundtrip the minimum
+54:08
+amount of latency that the user is going to face for a request response sound trip is going to be 100 millconds for a
+54:15
+user based in Tokyo. And 100 milliseconds honestly does not sound much but this we are talking about only
+54:23
+the round trip of sending the request and getting the response back. There is still stuff happening after getting the
+54:30
+request. The first thing obviously is the routing layer and the routing layer is pretty fast if you think about it.
+54:37
+Mostly it's a regular expression based routing depending on which resource the user has sent a request to and depending
+54:44
+on that the respective handler picks it up but after the handler whichever function that is supposed to deal with
+54:51
+this particular request picks it up the first step that happens is a des serialization process which means taking
+54:57
+the HTTP message and deserializing it into the data structure of that pro
+55:03
+programming language. If it is something like NodeJS, it'll become a JavaScript object from the JSON. And same for if
+55:10
+it's a go programming based back end, it will become a strct etc. Right? And
+55:15
+usually this des serialization process of JSON takes some time depending on how
+55:21
+large the payload is, right? And that is still not the largest cause of latency.
+55:26
+That is just the entry point. After that, we have our service layer. We run
+55:31
+any some amount of business logic and that typically involves dealing with our
+55:36
+database and databases again depending on what is the distance between your
+55:42
+server and your database and assuming the best case scenario. So server and database are in the same region in the
+55:49
+same data center or similar kind of setup. Still for a midlevel to complex
+55:55
+query it might take somewhere around 50 milliseconds to 100 milliseconds. On top
+56:00
+of that if there are any external API calls for that particular API then again
+56:05
+that might cause another 200 milliseconds. If you combine all that that 100 milliseconds which is the
+56:11
+minimum amount of latency that a user from Tokyo was about to face that
+56:16
+quickly becomes somewhere close to 500 to 800 millconds right so even if you
+56:22
+forget about all this which we already discussed what kind of optimization that we can do on database level what kind of
+56:29
+automation that we can do on the caching level using things like inmemory caches like radius etc etc the last cause of
+56:36
+latency it all still boils boils down to the physical distance between your user and your server the geographical gap and
+56:43
+this is exactly the problem that CDNs are supposed to solve. So what we do
+56:48
+instead of the requests that originated from Tokyo instead of going to US
+56:54
+instead of going to the US server what it does we place the CDN edge locations
+57:00
+or also called as pops points of presence in the same region let's say in Tokyo. So instead of traveling all the
+57:07
+way to 20,000 km for the whole round trip, this will come down to something
+57:13
+like 100 to 200 km and the latency will come down from 100 millconds to
+57:19
+something like 2 to 3 millconds. That is a huge performance win. Even though from
+57:25
+human perceived time 100 millconds in 2 3 mconds does not make a lot of difference but since we are talking
+57:31
+about scaling and performance this is a huge difference coming from 100 to 2 millconds. So that is one advantage of
+57:38
+CDNs. We take a particular piece of content and we cache it at CDN and we
+57:43
+place that particular server that particular node which is going to serve the content which is going to send the
+57:49
+content back to the user close to the users. Right? So one obvious win of using CDNs is the latency latency.
+57:56
+Second is the load and since we are placing all these CDN nodes these points of presence closer to users one node in
+58:04
+Tokyo one node in let's say Mumbai another in Singapore and depending on
+58:10
+where the user's request is coming from that particular CDN node is going to send the content. Of course, there is
+58:15
+another layer of logic where we decide what particular piece of content are we
+58:21
+going to cache in CDN. That is a different discussion which you can find in the CDN video. But assuming that we
+58:27
+have already done that, we have already place this particular piece of content in CDN. Then the user just requests for
+58:34
+that content and the CDN sends it back. And because of that our primary server
+58:40
+which is in US let's say it does not get as much amount of traffic. So the
+58:45
+traffic gets distributed across all the CDN nodes and it gets 50% less amount of
+58:51
+traffic roughly speaking. So that is another win of using CDN. Your primary
+58:56
+server is not going to use a lot of resources. you don't have to worry about horizontal scaling as frequently if
+59:03
+you're using CDNs and if you are prioritizing caching your content across CDN nodes. So the obvious next question
+59:10
+is what can you put in your CDN content and what kind of content that we usually put in our CDNs and one obvious starting
+59:19
+point is static content. What do you mean by static content? things like our JavaScript bundles or CSS bundles, HTML
+59:26
+files and images and videos, fonts, right? These kinds of contents, they
+59:32
+don't change as often. Usually when we deploy our front-end application, that
+59:37
+becomes a bundle of JavaScript, CSS, and HTML. Assuming that it is a SPA, single page application, something like React.
+59:44
+We take that bundle and we cache it across CDN nodes. So when a user
+59:49
+requests for our front-end application instead of going to the primary server where uh it gets the request it sends a
+59:56
+request to something like an S3 bucket and serves it back that particular
+1:00:01
+request will go to the CDN and since the CDN is closer to the users that response will be faster. So that is the idea
+1:00:08
+since static content does not change as often caching it in CDN make a lot of sense and this is typically how we
+1:00:16
+deploy our SPS single page applications or static site application like blogs it etc and also the images fonts etc. These
+1:00:24
+are also called static content and a very good candidates for caching in CDNs. But apart from that, we can also
+1:00:31
+cache a few API responses. For example, if you have an e-commerce page and you
+1:00:36
+have a product catalog and you know that this catalog is not going to change
+1:00:42
+anytime soon or as often or as frequently. Of course when we are using CDN there are also techniques for
+1:00:49
+invalidating the cache or in CDN terminology purging the cache we have used cloudflare CDN which is one of the
+1:00:57
+largest CDN providers they have a lot of mechanisms using you can provide tags to
+1:01:02
+your CDN content and depending on a particular condition let's say some data
+1:01:07
+change or a user uploaded a new blog then you can take a tag let's say a tag
+1:01:12
+which had the user ID and all the blogs of that user. You can take that tag and you can say that let's purge all the
+1:01:19
+cache which means delete all the cached content of this particular user all the blocks of this user and fetch new data
+1:01:26
+from our primary server and cach it again in the CDN. So depending on all these conditions you can of course
+1:01:33
+decide when do you remove stuff from your CDN cache and when do you load new data. So those conditions are there you
+1:01:40
+don't have to worry about serving old content etc etc. That's a different strategy of how to manage CDN content.
+1:01:45
+So API responses are also cached depending on our use cases. A third use
+1:01:51
+case of CDNs especially the cloud flares USB when they are selling their CDN is
+1:01:58
+the security perspective. One of the famous modern-day attacks are DOS attacks, which means that an attacker
+1:02:06
+has control over a lot of computers, over the internet, a lot of bots using
+1:02:12
+some kind of malware. And the attacker uses all these bots spread across the
+1:02:17
+whole world. Let's say it has control over around 20,000 bots using some kind of malware. So what it does if it wants
+1:02:24
+to target your server, it will write some kind of script. So that let's say
+1:02:29
+this is your server and computers nodes from all over the world will start sending traffic to your server and since
+1:02:37
+our servers have a particular limit on the amount of resources eventually those
+1:02:43
+limits will be crossed and either our server is going to crash if there are some hard limits or if we have
+1:02:50
+configured horizontal scaling all the advanced scaling techniques then what our servers will do it will keep
+1:02:56
+spinning up new instances to deal with all that traffic and in turn will incur a heavy amount of charge. So you will
+1:03:04
+like $50,000 for one day because all these new instances were spun up and it
+1:03:10
+catered to a large amount of traffic. So you will either face damage in the sense
+1:03:15
+your server will crash or financial damage. So DOS is still very relevant.
+1:03:20
+You every other day you read in the news that this particular server was attacked with the DOS etc. So Cloudflare CDN one
+1:03:27
+of its offerings is you have your server and you place the Cloudflare CDN in
+1:03:33
+front of your servers. So all the traffic goes through Cloudflare and then it goes to your server. If there is some
+1:03:40
+cache content it returns from this point otherwise it sends to your server. And this cloudfare CDN layer it also works
+1:03:47
+as a security layer in the sense if in a very short time span it gets a lot of
+1:03:52
+traffic they have a very advanced methodologies to detect these kinds of attacks because they've been working on
+1:03:58
+this for years. So the moment they detect this attack there are certain number of steps that they trigger things
+1:04:04
+like asking all your users to captures right all the suspicious users etc etc
+1:04:10
+and on top of that all this traffic it cannot really do any damage to your servers because there is another
+1:04:17
+additional layer in front of your servers and since Cloudflare CDN is one of the largest CDN providers in the
+1:04:23
+whole world all this traffic gets distributed across their nodes so no serious damage can be done even though
+1:04:30
+the traffic is in terabytes terabytes or pabytes of data because Cloudflare's CDN
+1:04:37
+network is so large. So that is the third advantage of using CDN. Another interesting thing that keeps coming up
+1:04:44
+while we are talking about CDN is edge computing. Now traditionally the word
+1:04:49
+edge used to mean that so we have our CDNs we have our users in Tokyo, India,
+1:04:56
+Singapore and we have our CDN nodes for all these regions and these nodes are
+1:05:02
+usually called edge nodes because they are at the edge of the network right because we interact with our internet
+Edge Computing
+1:05:09
+service providers ISPs and usually CDNs are strategically placed in
+1:05:14
+collaboration with our ISPs so that when a user request triggers at the edge of the network. At the first point of
+1:05:21
+interaction of the network, we place our CDN nodes and that is the reason the CDN responses are very fast. They are
+1:05:27
+strategically placed at the edge of the network, the first point of the network. That was the initial use case of this
+1:05:33
+word in the context of CDNs, the edge nodes. Now in the modern times, a
+1:05:38
+different term, a similar sounding term which causes a lot of confusion is edge computing. Now edge computing is also in
+1:05:45
+the context of CDNs. But when we say edge computing what it means? Traditionally CDNs have always been used
+1:05:52
+as a layer for sending static contents like JavaScript or images or videos etc.
+1:06:00
+All the static content. So a user from Tokyo they request a particular video or
+1:06:06
+they request a front-end application with bundle of JavaScript CS and HTML. Your CDN gets that request and
+1:06:14
+immediately finds the file, sends it back. There is no processing layer happening here. There is no complex
+1:06:20
+processing happening here. You request the exact file, the name of the file and the CDN sends it back. It does not think
+1:06:26
+about it at all. Now what edge computing means, you send a request and there is some additional processing happening
+1:06:32
+here. Then it sends whatever response that you're expecting. Now this processing that happens at the CDN layer
+1:06:40
+at the edge node layer is called edge computing and since our traditional
+1:06:45
+servers they are placed in primary data centers like US east and all the big
+1:06:50
+regions that we have available in or GCP these edge nodes or CDN nodes the number
+1:06:56
+of CDN nodes are and always will be greater than the number of primary data
+1:07:01
+centers because primary data centers they require a lot of resources they require a lot of geographic
+1:07:06
+strategy and a lot of investment both financially and operationally. But since
+1:07:11
+CDN nodes are placed and created in collaboration with your ISPs, so ISPs
+1:07:17
+are primary infrastructure for placing your CDNs. Even though there are these big players like Cloudflare and Aless
+1:07:23
+they have their own CDN infrastructure in collaboration with ISP but traditionally speaking CDNs have always
+1:07:30
+been an infrastructure primarily based on ISP's infrastructure your internet service providers and since there are
+1:07:36
+more number of these CDN edge nodes and they are very close to users you send a request to this edge node the processing
+1:07:42
+happens very quickly even though the processing itself might take the same amount of time that our primary data
+1:07:49
+center or primary service would take. But since the request and response roundtrip latency is less, it feels like
+1:07:56
+our edge computing whatever edge computing level responses are faster than our traditional server based
+1:08:02
+responses and for good reasons. One solid example of one of the most used use cases of edge computing is
+1:08:08
+authentication. So again take the same example of an us user in Tokyo and our
+1:08:13
+primary data center in US and for authentication if we are going stateful
+1:08:18
+authentication we send whatever session information that we have using cookies etc. So the user sends a cookie to the
+1:08:25
+server. The server checks using the session ID from the cookie. It checks from database or radius whether the
+1:08:30
+cookie is valid or not. The session is valid or not. And if it is valid, it the request passes through and if it is not
+1:08:36
+valid then it sends an error response something like 401 which is unauthorized. But the whole round trip
+1:08:42
+spend around 100 milliseconds just to get an error response that you are not authorized to make this request which
+1:08:48
+seems like a lot of waste of your bandwidth and your service resources
+1:08:54
+just to send a rejection. So for this use case what alternatives have come up
+1:08:59
+is instead of sending this authentication based request directly to your primary server you send it to your
+1:09:06
+edge node. So this is your edge node whatever CDN node which is capable of doing some kind of processing. So you
+1:09:13
+send it and it checks the same amount of logic that you would have done in your server layer you do it at the edge
+1:09:18
+layer. You check the session information you check the session ID if it is not valid instantly send 401. Now instead of
+1:09:24
+getting a 401 response after 100 millconds, you get it in 2 to 3 millconds and your server was not
+1:09:30
+disturbed with a lot of unauthorized based requests and only if this user is
+1:09:36
+authorized then we let the request pass to our server. So the server only deals with legit requests which in turn
+1:09:43
+reduces a lot of traffic unnecessary traffic. So that is a very good and famous use cases of using edge
+1:09:50
+computing. They can also do a lot of other things. For example, let's say they get a request and depending on user
+1:09:56
+location since the edge nodes they are very close to the users they know which region they are serving. So the request
+1:10:01
+coming from Tokyo they can check the headers and if the request says that the user's browser language is something
+1:10:08
+like Japanese. So instead of sending the content let's say it's a blog instead of sending it in English or instead of
+1:10:14
+doing the localization based configuration of your website in English they can directly send a response. This
+1:10:20
+is a Japanese version of your website and all of this happens very fast. So all this users location based
+1:10:26
+configuration customization and user preferences. This is also a solid use case for using edge computing. But one
+1:10:33
+question that you might have is if edge computing is so fast and so useful then why not use everything? Why not use edge
+1:10:41
+computing for everything? And the reason for that is constraints. What kind of constraints that we are talking about?
+1:10:47
+As I've already said, edge computing or CDN nodes have always been an infrastructure of our ISPs. So you can
+1:10:54
+imagine a request from a user from Tokyo, it goes through and the first point of contact is going to be the ISP,
+1:11:02
+the company which provides you with internet. So let's say if you're from India, so a company like Etel or a
+1:11:09
+company like ACT or whatever ISP that you're using that gets your request and they have a number of routing layers,
+1:11:16
+hobs as you can call it. It goes from one point then another point and then another point then eventually it crosses
+1:11:22
+the undersea cables and goes to another country then they have another ISP there
+1:11:27
+and eventually it reaches your server. Right? So all these routing happens throughout the way. So traditionally
+1:11:33
+CDNs are usually let's say an ISP has an infrastructure here to route the
+1:11:39
+internet request. So at this particular infrastructure they'll have some collaboration with a company like
+1:11:44
+Cloudflare and they will provide a CDN level functionality here but their
+1:11:50
+primary responsibility has always been routing the internet requests. CDN is just something they do in collaboration
+1:11:55
+with all these providers like Cloudfare and AWS. So the kind of infrastructure they provide it is not very robust which
+1:12:02
+means that they have limited amount of RAM. So instead of having like 8 GB of RAM or 16 GB of RAM they'll have
+1:12:07
+something like 1 GB of or one core CPU. Right? So the resource constraints are a
+1:12:13
+big problem when we are talking about edge computing. That is one point. The second point is the whole idea of edge
+1:12:19
+computing has always been very low latency based computing. So one primary
+1:12:25
+example of edge computing is Cloudflare workers right one of the most famous
+1:12:30
+edge computing based infrastructure that we have available today and Cloudflare workers they use V8 isolates a
+1:12:37
+JavaScript runtime from Chrome and they use this V8 based runtime to process
+1:12:44
+your request to do any kind of computations and this edge computing environment comes with a lot of
+1:12:49
+constraints like it cannot interact with your file system it cannot do things like TCP protocols etc etc. So all these
+1:12:56
+resource constraint all these runtime processing constraints are the reason that we cannot offload everything to CDN
+1:13:03
+nodes our primary servers are robust data center infrastructure they have to
+1:13:09
+be there but we can offload some amount of logic strategic logic which makes
+1:13:14
+sense to be placed at the CDN level at the edge computing level so that the
+1:13:20
+edge nodes and our primary servers can work together to provide a very seamless experience to our users. Things that we
+Asynchronous Processing & Background Jobs
+1:13:26
+already discussed like authentication or user customization or validation or
+1:13:32
+routing which server the request should go to etc. All these things they are very good at but they cannot completely
+1:13:38
+replace our primary servers as of now. Moving on to our next topic which is
+1:13:43
+asynchronous processing. Whenever we talk about reducing the latency of our
+1:13:48
+backend application, at least reducing the perceived latency, the kind of latency that the user faces while
+1:13:54
+interacting with our application on the front end side, then asynchronous processing is typically one of the
+1:14:00
+solutions that we opt for and it is not something that we implement at the later
+1:14:06
+stage. For example, horizontal scaling is something that we go for at a
+1:14:11
+particular threshold. Let's say we have crossed 10,000 users, 50,000 users. When vertical scaling does not make any
+1:14:17
+sense, we go for horizontal scaling. But asynchronous processing is one of those solutions that we typically opt for at
+1:14:23
+the start of our application only because of the very obvious benefits that it has that we are going to talk about. What do we mean by asynchronous
+1:14:30
+processing? Typically what happens, we have our users, they interact with our
+1:14:36
+server using a browser. So for a normal API call, a normal HTTP API call, they
+1:14:41
+send a request. We do some amount of processing and we send a response back. For example, let's say the user is on
+1:14:49
+their profile page. They updated the name from A to B. We take that, we call
+1:14:55
+a DB query by interacting with the database. We run update update user set
+1:15:01
+name equals to B returning user do ID whatever. and that database operation is
+1:15:07
+successful and only after that database operation is successful, we send a response back. We cannot tell the user
+1:15:13
+that okay your username has been updated before the database response is
+1:15:19
+successful. Right? It has to be only after the database operation is successful. We can tell the user that
+1:15:25
+okay this is a 20 response. This is a successful response which means that
+1:15:30
+when the user does a refresh when they hit a refresh page or if you have
+1:15:35
+automatic reloading of the user profile page they immediately see this change their name getting changed from A to B.
+1:15:42
+So this is a typical experience that we have in most of our operations. But there are some kind of operations which
+1:15:49
+do not have to be synchronous in the sense synchronous behavior. I'm not talking about synchronous processing but
+1:15:55
+synchronous behavior. The users do not have to see the change immediately after the response. So for them what we do so
+1:16:02
+let's take an example in most of our SAS applications there is a functionality that you have your workspace or you have
+1:16:11
+your team if you have used a software like Jira or notion or pretty much all
+1:16:16
+the SAS applications these days offer this functionality of having your own workspace and team and you can add more
+1:16:23
+members of your team to your workspace so that you can all work together work have access to the same kind of
+1:16:29
+resources So usually in our front end there is some kind of UI where you go and you type the email. Say you want to
+1:16:36
+invite one atgmail.com and you hit enter. Okay, invite or
+1:16:43
+whatever the button is to submit this request and to invite this user. So the first thing that happens is obviously
+1:16:50
+the browser JavaScript converts it into an STP API call and you get this in your
+1:16:56
+server. All right. Now in your server the first layer is routing layer. Then your handler gets it and it gets the
+1:17:03
+request body and in turn it finds out the email that you want to invite user one atgmail.com. So what would this
+1:17:10
+processing look like? There are the obvious layers of validating this particular request authenticating that
+1:17:17
+the that user but we'll ignore all that. Purely focusing on the service layer on the pure business layer and the database
+1:17:23
+layer. This is how it would look like. First using our database we will check whether this particular user is already
+1:17:29
+part of this team or not just as a database level validation layer and once it passes that the next thing we do we
+1:17:36
+save this database entry in a table in a table something like invites table or
+1:17:42
+team members table or organization users table depending on how you are
+1:17:48
+structuring your database in some kind of table you will add this data this is the particular email that the user has
+1:17:54
+invited to and the status of that. There will be other fields and these are the primary ones. The status is it is
+1:18:00
+pending by default. It'll be in pending state. The user has not accepted the invite yet. Then accepted then rejected
+1:18:08
+whatever logic that you have. Okay. Once that is done, the next phase typically
+1:18:13
+involves sending an email to this particular user email user 1@gmail.com
+1:18:18
+because that's how they'll get the invite and that's how they'll be able to come to the platform and accept the invite. But for that we have to send an
+1:18:24
+email. So now from your backend server all this processing is very fast because you are doing whatever processing that
+1:18:31
+you have and you are interacting with your database which is like assuming closer to your server when talking about
+1:18:36
+the data center region. So this typically consists let's say somewhere around 50 to 80 millconds or max to max
+1:18:42
+100 millconds. Now after doing all this we have to send an email. Now to send an email we have to usually send an make an
+1:18:50
+API call to an external email provider something like Mailchimp or send grid or
+1:18:55
+resend whatever email provider that you're using they all pretty much do the same thing they take the email they take
+1:19:00
+either a template ID or a readym made HTML template and you make an API call and they send a successful response back
+1:19:07
+but this typically since we do not have any control or we do not have any idea about where this particular mail server
+1:19:13
+is and how their infrastructure consists stop. We can assume that this external API call usually takes somewhere around
+1:19:19
+200 to 300 millconds. Now our own processing was around 100. Then we on
+1:19:25
+top of that added another 300 millconds for this external API call. And after we
+1:19:31
+got the response from this external email provider that okay this email request has been processed then we send
+1:19:37
+a response back to the user. So the user enters the email, clicks on the enter button, then they see the loader for 400
+1:19:45
+milliseconds, then they see a tick mark or a toast message. Okay, this you have successfully invited this user and we
+1:19:51
+refresh the invited users list in the and they can see that this user has not accepted the invite and it's in a
+1:19:57
+pending state all that but this whole interaction took 400 millconds but if you think about it after doing our own
+1:20:04
+processing after adding this particular entry in our database which was around 100 millconds what we can do instead of
+1:20:10
+making the API call making the HTTP call to our email provider to send the email after doing our own processing we can
+1:20:17
+send a response responds back. It's a 200 response and the user will see a tick mark that okay this user has been
+1:20:23
+successfully invited and they will see in their UI that okay this is in pending state all that but now this whole user
+1:20:29
+interaction has come down from 400 millconds to 100 millconds which is a very snappy experience even though 400
+1:20:35
+is itself not that slow but you can assume there are other API calls maybe the email provider is down whatever
+1:20:42
+reason is that but our goal was to reduce the perceived latency of the user
+1:20:47
+the user who is interacting with our system and that has come down significantly on a server level. How we
+1:20:53
+handle it before we send a successful response back. Usually how we implement asynchronous processing is we take that
+1:21:01
+request of sending the email. So we call that is some kind of task or some kind
+1:21:06
+of job. So if you have watched the background job processing video then you
+1:21:11
+would understand what I'm talking about since and obviously that video came before this. So I'm assuming that you
+1:21:16
+already have the knowledge about message cues and background job cues. So typically we take the task of sending
+1:21:22
+the email or the job of sending the email and we push it into queue. Now this Q can be something like radius Q or
+1:21:30
+Rabbit MQ these are the most popular options also other ones like Kafka event based processing etc etc lot of options
+1:21:36
+but usually Reddis Q or Rabbit MQ based Q library will do the job. So our server
+1:21:42
+as a producer we call it because it is producing the task or it is producing
+1:21:48
+the job any kind of job. Now it pushes task into a queue. This is a radius Q or
+1:21:54
+rabbit MQ based cube and there is another phase of this Q which is a consumer. Consumers or we also call them
+1:22:03
+workers. Now there is a distinction here. this consumer or this worker. It
+1:22:08
+can either be in the same code that is running your server which means it just
+1:22:14
+spins up a new worker based on the same code or it can be a different code base
+1:22:19
+itself so that when you have a lot of traffic you can also horizontally scale your workers. That is another
+1:22:26
+infrastructure choice usually people make when they're scaling their infra. So this workers these consumer they pick
+1:22:33
+this task out of the queue when they detect one and they perform the job or
+1:22:38
+they perform the task whatever handle logic that we have we take the email we make the API call to send grid resend
+1:22:44
+whatever email provider that we have and that's done but for our users they do not need to know all that because
+1:22:51
+sending an email or inviting a user into the platform this is not a kind of
+1:22:57
+operation that the user needs to see the result of instantly because anyway the
+1:23:02
+user will get an email they will eventually come to the platform and they'll accept the invite or reject the invite. So this is not a synchronous
+1:23:09
+behavior-based operation or synchronous computing synchronous behavior based operation. So this is a very good
+1:23:14
+example and it is one of the most famous examples of when we opt for asynchronous processing in our backends sending
+1:23:20
+emails sending notifications also users don't expect the moment they perform some task in the next millisecond that
+1:23:27
+notification should be there. They don't expect that. That is a standard user experience. Same way another good
+1:23:32
+example is video processing. So let's say you have a video processing platform. Let's talk about YouTube. So
+1:23:39
+when you upload a video to YouTube, so YouTube usually has this kind of
+1:23:45
+interaction where you pick the file and you click upload and the upload starts. And while that upload is happening, you
+1:23:52
+have to keep that tab open for obvious reasons because it is reading bytes from your local file system and it is
+1:23:57
+uploading YouTube servers. But after the upload is finished, after the upload is finished, you don't have to keep the tab
+1:24:04
+open. You can close the tab or whatever. In the background, what YouTube does after the upload is done, it pushes a
+1:24:10
+number of tasks into the queue. Whatever Q logic they have, the most likely a very robust Qbased logic. But typically
+1:24:17
+imagining after the upload job is complete, it pushes a number of tasks. The tasks like generate thumbnails and
+1:24:23
+encode the video into HD or generate subtitles. All these tasks maybe
+1:24:29
+parallelly, maybe in sequence, whatever logic that they have. But the point is all these tasks are done asynchronously.
+1:24:37
+You as a user do not have to wait or you do not expect to see all this in a
+1:24:42
+particular time frame. Sometimes all these tasks happen let's say in 10 minutes. Sometime it might take 20
+1:24:48
+minutes depending on the server load of YouTube etc. But the point is all these
+1:24:53
+are asynchronous processes that we as users expect that these will take time.
+1:24:58
+So there is a category of tasks or there is a category of operations that are out
+1:25:04
+there where you can safely offload them to an asynchronous process. um video
+1:25:10
+uploads and image uploads, image resizing and we already talked about
+1:25:16
+sending emails. Another thing that you might have noticed is in some SAS platforms there is an option to delete
+1:25:22
+account. Delete account and what does it mean by delete account? you are using a
+1:25:27
+particular SAS for let's say 1 month or 2 months or 3 months and after 3 months that you decided that for some reason
+1:25:33
+for some fault on their side or maybe you do not need it anymore for some reason you want to delete your account
+1:25:39
+and never come back or maybe you want to come back after a year with a different account but the point is you want to
+1:25:45
+delete your account and deleting account usually means that deleting all your data in that platform which means that
+1:25:52
+let's say it is a to-do based application so if If you delete your account, it means that deleting all your
+1:25:58
+to-dos obviously the first thing. Then all your categories of to-dos. Then your profile, whatever profile information
+1:26:05
+that you have used, your profile picture, your bio etc. all your calendar
+1:26:10
+schedules. Basically, we have a lot of database tables and in a lot of tables we have data related to a particular
+1:26:17
+user. So imagine you are the backend engineer of this application, this to-do
+1:26:22
+based application and a user clicks on delete account. So what do you do in a very naive approach? The browser makes
+1:26:29
+the request of delete account. It's a delete HTTP API call. And what you do
+1:26:34
+you run a number of database queries in transaction because either you want to delete all of them or you don't want to
+1:26:41
+delete in it will be classified as a database transaction. So first what you do you delete all the categories of the
+1:26:46
+user that they have created. Then you delete all the calendar schedules. Then you delete the all the to-dos of the
+1:26:52
+user. Then you delete the user's profile data. And at last you delete the entry from the users table which comes last
+1:26:59
+because all these have foreign keys associated with this table. And finally after running delete queries in let's
+1:27:05
+say seven or eight database tables you send a response back something like 200
+1:27:11
+and the user is logged out from the browser. But assume that this is a big platform or the user has let's say a
+1:27:18
+million tasks created because they've been using for last 10 years and they have a million tasks created and same
+1:27:24
+for other tables also. Each table has a million rows that you have to delete. So obviously running a delete operation
+1:27:31
+finding out all the data of the user then deleting them takes time. So each database table deletion takes somewhere
+1:27:38
+around 5 milliseconds let's say. So if you deleted data from eight tables, it
+1:27:43
+took around 4 seconds and adding some business logic related processing and
+1:27:49
+the request latency etc. The total roundtrip time of this request response
+1:27:54
+life cycle was around 8 seconds. So the user after clicking on delete account they saw the spinner for 8 seconds. So 8
+1:28:02
+seconds is obviously a very bad user experience no matter what the operation is unless you have clearly specified in
+1:28:09
+the dialogue that please do not close the tab or do not please wait for at least 10 seconds or 20 seconds which
+1:28:15
+again is not something that you can expect from your users. So in that case also instead of doing everything
+1:28:22
+synchronously the user makes a request to delete their account your server does some very basic processing that checks
+1:28:29
+whether this user exists or not they're authenticated or not which takes somewhere around 50 to 80 millconds and
+1:28:35
+after that the server immediately sends a response back saying that your account is deleted and the browser sees the
+1:28:42
+successful response and logs the user out. Okay. Now the user only had to see the spinner for let's say for a moment
+1:28:48
+only 100 millconds and they've been logged out. But in the background what you do after doing all your sanity
+1:28:54
+checks checking the user exists or not or whatever you again push a task is
+1:28:59
+called delete user with the ID of the user or whatever into the queue and later on the consumer can pick up the
+1:29:05
+task and that can in turn run all these database queries one by one and it does not matter whether it takes 5 seconds or
+1:29:12
+10 second or 30 seconds because your user is not waiting for that response and it all is happening in the
+1:29:18
+background after the user has been send a response. So this is typically what we
+1:29:23
+mean by asynchronous processing. One of the very very easy solutions when you
+1:29:29
+are trying to scale your application or when you're trying to reduce the latency of application a very easy solution you
+1:29:36
+just create a radius instance mostly a managed radius something like radius instance or opt stash which is a very
+1:29:43
+good radius instance or we have these libraries if you're using a nodejs bull mq bull mq is a very famous background
+1:29:51
+job based library and it uses radius behind the scenes radius pops up But it manages a lot of things like error
+1:29:57
+handling, rate limiting and all the things that you expect from a production grade robust queue. So you can use
+1:30:04
+something like this and you can easily implement a background job a Q- based
+1:30:09
+solution for your asynchronous based task. Of course the first thing is to identify which kind of task which task
+1:30:15
+exactly can you offload to your queue. So as I already said things like sending emails, sending notifications, deleting
+1:30:23
+user data, video uploads, image uploads, all these tasks where the user does not
+1:30:28
+expect to see the response immediately, you can offload to a queue and that in turn significantly improves your
+1:30:34
+perceived latency. A very easy solution and a very recommended solution while you are trying to increase the
+1:30:40
+performance of your application and reduce the latency. Now moving on to another important question which is
+Microservices vs Monolith
+1:30:47
+micro services. Very fancy term and a very trendy term. If you are a backend
+1:30:53
+engineer even a front-end engineer also at some point you will keep hearing this term called microservices because
+1:31:00
+apparently every company these days goes for this microser architecture. Whenever you ask around about how to scale your
+1:31:07
+application, how to scale your back end application, someone is going to suggest you eventually that you should divide
+1:31:13
+your application into multiple independent services or also called as microservices. That is the only way to
+1:31:19
+scale your application or maybe you'll join a company one day which already
+1:31:24
+uses this micros service-based architecture. So understanding this what are microservices and when do we use
+1:31:31
+them is important. Of course, dealing with microservices or implementing microservices is a very different topic
+1:31:38
+in itself and it involves a lot of technologies and a lot of methodologies. We'll not get into that but we'll talk
+1:31:45
+briefly about microservices and what role they play in scaling your wagon. So
+1:31:50
+let's start with what we currently have right now which we call is monoliths.
+1:31:56
+What is a monolith? A monolith is an application and whenever I say application I mean a backend application
+1:32:03
+because that's what we are talking about currently. So a monolith is an application which is considered as a
+1:32:09
+single deployable unit. So all functionality does not matter whether it
+1:32:15
+is authentication functionality or your order processing, your notifications,
+1:32:21
+your payments, your web hooks, all these functionalities are just different different files in your codebase and all
+1:32:28
+of them live in the same codebase. They interact with each other and they function together. And you can take all
+1:32:35
+of this every time you make a change. You take all of this and you deploy your an application which serves your users,
+1:32:40
+right? One single deployable unit which runs as a single process or if you're horizontally scaling multiple process
+1:32:47
+but one process consists of all these things together. They are just different modules in a same service or in a same
+1:32:55
+application. And monoliths are pretty intuitive and pretty easy to manage
+1:33:00
+because they are very simple to develop. They are very simple to test and they are very simple to deploy. All your code
+1:33:07
+lives in one place in your one codebase, one GitHub repository. Whenever you refactor, you make a change in one
+1:33:13
+module and you go to the other module, make the change and you take all that and you deploy that. So refactoring is
+1:33:20
+also very straightforward. Testing is also very straightforward because everything runs in one process and
+1:33:25
+deployment is obviously simple from the start. Now the question is why would you consider anything else? Why would you
+1:33:32
+even think about microservices? You can just take a monolith and you can horizontally scale it whenever you want
+1:33:38
+to scale your application. You always have the option of horizontally scaling your monolith application. So why do you
+1:33:44
+need microser? Now microservices primarily they are not necessarily to
+1:33:50
+scale your performance of your application but microservices are more
+1:33:56
+about scaling your team. It's more about scaling your human interaction. It's not really about scaling your machine's
+1:34:03
+performance. It's about scaling your team's performance. The humans behind the machine because monoliths have a
+1:34:09
+couple of problems. If you are working in a large team that is that is the number one prerequisite of having a
+1:34:16
+micros service based architecture if you don't have a large team and when I say large it can be subjective but we are
+1:34:23
+talking about more than 100 or 200 developers working on the same application that's the point when you
+1:34:29
+start considering a micros service architecture so what are the problems of monoliths one obvious one is the
+1:34:35
+deployment dependency and what do you mean by that let's say we have different different modules in our application. We
+1:34:41
+have our payment module. We have our order processing. It's an e-commerce based application that you can imagine.
+1:34:47
+We have our notification based module and the people the engineers who are
+1:34:52
+working on the payments module they implemented some critical change or some important user experience which change
+1:34:58
+and they want to deploy that so that users can start using that. But while they do that there are some changes from
+1:35:06
+our notification team in our main branch. Typically the branch that we deploy in production they have some
+1:35:12
+change in the main branch which is not ready yet it's not broken but it is not ready for sending to our users. Now of
+1:35:19
+course you can say that there are solutions like feature flags. There are solution like planning your life cycle
+1:35:24
+in a way that you only keep the ready to deploy things in your main branch. But in a very abstract way in a very
+1:35:32
+oversimplified way you can imagine like you have some changes in one module but since it is a monolith application and
+1:35:38
+since you have to deploy everything as a single module sometimes you will face difficulties. Again as I said these
+1:35:45
+problems you cannot relate unless you work in a very large team and the communication between different teams
+1:35:51
+it's not as close because typically when we work in a startups 10 15 or 30
+1:35:57
+developers pretty much everybody knows what everybody is working on. The team works in a very closely coupled way. So
+1:36:04
+we are able to plan our things our git life cycle our feature flag and everything in a way that this particular
+1:36:10
+problem does not happen. If something is on main branch then we can go ahead and deploy it. But if it is a very lasting
+1:36:16
+500 developers or thousand developers you will start seeing this problem that when rapid development is happening in
+1:36:22
+one module and another module is not ready yet this problem will start happening. So that is one the
+1:36:28
+organization based problem. The second one is scaling which is an obvious one. Taking the same three modules for
+1:36:34
+example our notification module let's say it is not as resourceheavy we just
+1:36:40
+make some database queries and we just insert some database queries because it is inapp notification and maybe some
+1:36:46
+websocket based operation but our order processing logic or our payment based
+1:36:51
+logic it requires a lot of resources a lot of CPU resources a lot of memory resources and basically harder resources
+1:36:58
+if we get a lot of user traffic or if we are expecting a lot user traffic. If you want to be ready to the point that we
+1:37:05
+cannot afford any kind of payment related failures or order related failures, then we have to scale our back
+1:37:11
+end applications vertical scaling or horizontal scaling. But the problem is when we scale our application, we scale
+1:37:17
+the whole thing. We cannot say that okay since notification does not use as much amount of resource, we do not want to
+1:37:24
+scale notification. We only want to scale payments. We cannot do that. We cannot scale independent modules. So
+1:37:29
+that is another use case of microservices. You can since you have already divided services into different
+1:37:35
+maybe code bases or maybe not but different deployable units and because of that you can scale different services
+1:37:41
+depending on your expected user traffic or your current user traffic independent of other modules. Third thing is text
+1:37:48
+stack. So let's say you have a blog platform something like medium. You are
+1:37:54
+an engineer of an platform like medium or hash node or dev all these famous
+1:37:59
+blogging platforms and in your back end there are some parts where you have to
+1:38:05
+deal with markdowns since is a blogging based application and you have to deal with markdown based cleaning or maybe
+1:38:12
+some kind of website parsing and all these different stuff and for this you either have to go with a NodeJS app or a
+1:38:20
+Python app because in NodeJS and Python ecosystems there is a choice of
+1:38:26
+thousands and millions of libraries for pretty much all the use cases. So you
+1:38:31
+found out that for a particular operation let's say a markdown based parsing or markdown based rendering
+1:38:38
+application there is a very famous library. So this part of your module which deals with content or especially a
+1:38:44
+markdown content it absolutely needs a NodeJS based environment because it has to use a particular npm package but in a
+1:38:51
+different part in a different part of your same back end let's say you are taking the images that the user uploads
+1:38:58
+and you do some kind of image manipulation or image resizing or any kind of image related operation and you
+1:39:05
+find that using a programming language like Go or Rust makes this whole image
+1:39:11
+manipulation based operation very fast. Since these programming languages are very efficient at CPUbound tasks and if
+1:39:19
+you use something like Python or NodeJS for this, the latency becomes something like 500 millconds. And when you use Go
+1:39:26
+or Rust, it becomes 50 mconds. Though obviously the performance benefits are huge. But since for one module you need
+1:39:34
+in the NodeJS ecosystem since you have to use an npm package or a Python library and another module where it is
+1:39:41
+CPU bound you need pure raw performance of a systems based programming language.
+1:39:46
+Now you face another dilemma that since all your modules are a single deployable
+1:39:52
+unit, you cannot use different programming languages. And if you have microservices, you can just divide this
+1:39:57
+into a different service which uses NodeJS and this into a different service which use Rust and you deploy this
+1:40:03
+separately and you deploy this separately. That is another advantage. So these are a couple of very obvious
+1:40:09
+advantages of using microser not just for pure machine performance but mostly
+1:40:15
+for organizational performance. Now the question is if microservices have all these performance organizational wins
+1:40:22
+then why don't we use microservices as a default architecture and as we already know every solution comes with its
+1:40:29
+trade-offs. So microser also come with a lot of trade-offs, a lot of disadvantages also, a lot of
+1:40:35
+complexities also. The first one is network since you have divided your
+1:40:41
+application into different different services. Previously it was just depend different modules all of the code work
+1:40:46
+together and was deployed as a single process and now you have divided into different service and they have physical
+1:40:54
+distance between them. So previously it was just a pure function call. Now it
+1:40:59
+has become a network call. Whether it is a gRPC based network call or an HTTP network call, it can be any of them. But
+1:41:06
+the truth is it is still a network call. So the latency will start showing up
+1:41:12
+depending on how you're organizing your services. And latency is not just the only problem. The moment we talk about
+1:41:18
+networks, there is obviously the question of failures. An HTTP call might
+1:41:24
+fail, right? So you have to start worrying about how to handle your failures, how to retry etc. How to
+1:41:30
+configure timeouts. So dealing with network is a huge complexity that comes
+1:41:36
+the moment you go for a micros service-based architecture. Second is microservices are primarily a
+1:41:42
+distributed systemsbased architecture and when you're trying to understand a request let's say you are trying to
+1:41:48
+debug a particular request and you find out at the entry point let's say the request went through your load balancer
+1:41:54
+then it went through your routing layer then it went to your order service then
+1:41:59
+it went to your payment service then it went to your notification service etc etc. So if you want to debug a
+1:42:05
+particular request, you have to check logs of four different services primarily four different services at the
+1:42:12
+same time to understand a simple request. So debugging becomes a little complex. You have to opt for distributed
+1:42:19
+tracing based tools that we have and you also have to architect your applications in a way that they make it easy for
+1:42:27
+debugging a single request across different different services. Then third is data consistency. When we are talking
+1:42:34
+about very complex micros service based architecture, each service eventually holds an instance of its own database
+1:42:42
+and as we have already talked about when we are talking about scaling your database or different different
+1:42:47
+databases number one concern is consistency. How do we make sure that change in one database even though we
+1:42:53
+have features like replication etc etc but still there is some amount of replication lag that comes the moment we
+1:43:00
+talk about different different database instances. So that becomes another problem you have to start worrying about
+1:43:06
+replication lag or data consistency across different different databases and there are other disadvantages of
+1:43:12
+microservices that you can read more about. But the question is when do you decide or how do you decide that
+1:43:18
+microservices are a very good solution for you? As I have already said large teams are one of the mandatory
+1:43:25
+requirements before you even consider a micros service-based architecture because large teams intuitively have
+1:43:31
+very clear boundaries and microser architecture itself has very clear boundaries so that human organization
+1:43:38
+and this technical organization aligns very well. The second obvious criteria is different scaling needs. As we talked
+1:43:45
+about, if one service needs to scale independently, then something like microservices makes a lot of sense. Then
+1:43:51
+technology, if you need to use different different technology for different different parts of your back end, then
+1:43:56
+also microser make a lot of sense. But all these complexities that we talked about in microservices, they outweigh
+1:44:03
+the advantages. So going for a micros service-based architecture is a very big decision. And unless you have clear
+Serverless Computing
+1:44:09
+answers for all these questions, whether you have a large team or not, whether you have very specific technology
+1:44:14
+requirements across your different different parts of your back end and your deployment velocity, etc., etc.,
+1:44:20
+going for a microser based architecture is typically not worth it. And the last thing that I want to talk about in the
+1:44:27
+context of performance and scaling is serverless which has in modern times
+1:44:33
+become the go-to way of scaling any kind of applications especially backend
+1:44:38
+applications with the advent of platforms like Versel, Netleifi,
+1:44:43
+Cloudflare which have popularized serverless computing to a large extent. I have created a different playlist
+1:44:50
+where I talk solely about serverless computing, their origin, how it all
+1:44:56
+started and how platforms like Versel work, how serverless databases work and everything related to serverless. If you
+1:45:02
+are more curious about how serverless computing works, you can of course give that playlist a watch. But here we are
+1:45:08
+going to talk about the intuition of serverless since we are already talking about scaling and serless is such an
+1:45:14
+important part of that process. Now before we talk about serverless computing we need to understand what
+1:45:20
+came before that. So when you run your application a backend application it runs on a server which means some kind
+1:45:27
+of VM inless EC2 or whatever cloud you're using it runs on a server which
+1:45:33
+has an operating system like Ubuntu some kind of Unix distribution. So traditionally what you do you take a VM
+1:45:40
+from a cloud provider which comes with an operating system like Ubuntu. You configure or you provision your server
+1:45:46
+there. You install whatever software that you need like NX or Docker or
+1:45:52
+containerizing your application. Whatever stack that you have for deploying your application. You install all those applications. You configure it
+1:45:58
+so that it can fetch your code or it can build your core or it can run your code
+1:46:04
+etc etc. configure that particular server with your application and you keep managing that server how it works
+1:46:10
+whether the configuration breaks or not whether the DNS is working or not and all of that you are responsible for
+1:46:16
+managing your server throughout the lifetime as long as you are using that server now this whole process this whole
+1:46:22
+model of deploying our application or provisioning our server has been working for decades now you know exactly what
+1:46:29
+you have with a particular VM or a particular machine with two cores of CPU
+1:46:34
+or four cores of CPU or 16 GB of RAM, 32 GB of RAM or 4 GB of RAM and you have 30
+1:46:41
+GB of SSD capacity or hard drive whatever you want to call and what
+1:46:47
+network capacity that you have something like 1 TB in a month or whatever that your cloud provider is providing you and
+1:46:54
+your application runs on this particular machine with this limit with 4 GB of
+1:47:00
+RAM, two core CPU, 30 GB of hard drive space and one terab terabyte of
+1:47:05
+bandwidth per month. You know exactly what you're getting, the exact machine that you are getting and your
+1:47:10
+application starts serving starts processing requests as they arrive. Now the challenge that arises with this kind
+1:47:18
+of setup or this kind of model is first one is capacity planning. What do you mean by capacity planning? It means that
+1:47:25
+you need to decide beforehand before you even start serving your users. You need
+1:47:30
+to decide how many servers if you are going for horizontal scaling how many servers that you need and for each
+1:47:36
+server what should be the capacity of the machine how much RAM it should have how much CPU cores it should have and
+1:47:43
+how much hard drive capacity that it should have all of this you have to decide beforehand which means that you
+1:47:50
+have to predict your user traffic you have to predict your users's behavior before you even deploy your application
+1:47:56
+why because if you provision too little let's say you only provision for 4GB of
+1:48:02
+RAM for your server and a huge traffic spike happens because of some kind of
+1:48:08
+online campaign or some kind of blog and your server is not able to process that
+1:48:13
+many requests per second and it starts crashing. So either that or your server
+1:48:19
+becomes very unresponsive. Every request takes 3 to 4 seconds to send a response
+1:48:24
+back. So your users either they will start experiencing slowness or they will
+1:48:30
+start experiencing a lot of errors, a lot of error toast messages in their front end and because of that they will
+1:48:36
+start quitting your application. If they are new users then you lost a chance for
+1:48:41
+them to become your paid users. But if they are already paid users they might be motivated to quit your platform and
+1:48:48
+start looking for alternatives. The point is you start experiencing losses
+1:48:53
+either financial losses or loss in terms of reputation because you could not
+1:48:59
+predict your user traffic or you could not plan what kind of traffic that you might receive and you could not plan the
+1:49:05
+capacity of your server according to that. And the other side of that is if you provisioned too much. Let's say you
+1:49:12
+did not want to risk all of this and instead of going for 4 GB RAM, you went for 32GB of RAM and the traffic spike
+1:49:20
+happened and your server got request and it was able to send all the responses back. But since you overprovisioned
+1:49:27
+which means you configured a capacity which is much more than what you needed.
+1:49:33
+You only needed 8 GB of RAM which would have done the job perfectly depending on the user traffic. But since you went
+1:49:40
+ahead and configured 32GB of RAM for your server instance, you had to pay for
+1:49:45
+this machine for as long as it was running. Let's say you ran it for 1 week. then it cost you around, let's
+1:49:51
+say, $5,000 for running at 32GB RAM of capacity. Even though you only used 20%
+1:49:57
+of the capacity, if you had configured 8 GB of RAM, then it would have only cost you around $500. But now it cost you
+1:50:05
+$5,000. Why? Because you could not predict your user traffic. Again, it does not matter whether you
+1:50:11
+underprovision or you overprovision. In both cases, you suffer some amount of loss because predicting is obviously
+1:50:18
+impossible of your user behavior. There is an obvious solution to this and it has been around for a long time which is
+1:50:24
+autoscaling. Autoscaling. What is autoscaling? Autoscaling basically means depending on your CPU usage. Let's say
+1:50:31
+you initially provisioned only two servers of 4 GB RAM each, a lot of users started coming. So these two servers
+1:50:38
+resource usage will start going up and an autoscaling config will detect that
+1:50:43
+these two servers have already reached 70% of their memory usage. So what it
+1:50:49
+will do it will spin up a new instance. Now all these requests will start getting distributed across three servers
+1:50:54
+and the memory usage of each server will come down to 40%. So autoscaling is definitely a solution for our problem of
+1:51:01
+underprovisioning or overprovisioning but it again comes with a couple of drawbacks or a couple of trade-offs.
+1:51:08
+Number one is time. When we say your autoscaling config or your autoscaling
+1:51:13
+infrastructure, it spins up a new server instance. What it means is it starts
+1:51:18
+provisioning a new server. And what that includes first booting a new operating
+1:51:23
+system. You are most likely using some kind of Linux distribution something like Ubuntu. The first thing that
+1:51:29
+happens when we say we are spinning up a new instance through our autoscaling config is booting up the operating
+1:51:36
+system Ubuntu operating system. Second, configuring your application which means building your code or fetching your code
+1:51:43
+and starting your application in a process then exposing that process to the internal network to our load
+1:51:49
+balancer etc etc whatever it takes to configure our application and all of this depending on what operating system
+1:51:56
+that you use, what programming language that you use, the build time and everything. All of this can take somewhere from a few seconds to a few
+1:52:04
+minutes. So if a lot of users start sending you request in a very small
+1:52:10
+window, let's say in 3 to 4 seconds, your autoscaling infrastructure might not have enough time to scale because of
+1:52:17
+this constraint of how much time it takes to boot up a new server instance. Second, scaling has its limits. Whenever
+1:52:25
+you are configuring your autoscaling infrastructure, there are two fields that you have to set. One is the minimum
+1:52:31
+instance and the second is the maximum instance. If you set maximum too low as
+1:52:36
+we talking about earlier now you're back to your underprovisioning problem which means after a certain amount of instance
+1:52:43
+let's say after 10 instances you set in your autoscaling infra that you cannot scale beyond 10 instances. So now you're
+1:52:51
+capped at this and if you get even more amount of user traffic then they'll
+1:52:56
+start experiencing the same unresponsiveness and errors. If you set the maximum too high, let's say you set
+1:53:02
+the maximum as thousand in the sense that you don't care how many instances you spin up, but you have to cater to
+1:53:08
+all of your users traffic. If this happens and some kind of attack happens or maybe it is a genuine user traffic,
+1:53:15
+let's say some Black Friday sale is happening. Now your user traffic because of your user traffic, your instances
+1:53:21
+actually went up till let's say 500 or 600 and because of that you incurred a charge of something like $100,000 in one
+1:53:29
+day. and now you're beyond your budget. That is a completely different problem. Third is a very serious problem which is
+1:53:36
+the reactiveness of autoscaling which means that the way autoscaling works is
+1:53:41
+let's say you have two instances which we have already talked about and the memory of age is 4 GB RAM. The
+1:53:47
+autoscaling infrastructure will only start spinning up new containers or spinning up new instances of your server
+1:53:54
+when it starts seeing that your memory has crossed 70% threshold. Now by the time it starts a new server instance you
+1:54:01
+are already overloaded because it is reactive. It is not proactive. It cannot predict the user traffic beforehand. It
+1:54:08
+can only spin up new instances when it knows that you are under load. And if
+1:54:13
+that window of time is too less then you cannot say that you will be able to
+1:54:19
+scale in time. You might still experience crashes or errors. But even though we have all these limitations of
+1:54:25
+autoscaling, autoscaling is still one of the most standard practice for scaling our applications. But the other problem
+1:54:33
+which is the the always on cost even with autoscaling you have a minimum. Now
+1:54:39
+if we are talking in the context of horizontal scaling maybe you have two instance minimum but even if you talk
+1:54:45
+about vertical scaling or you think about in the context of a single machine you still have a minimum which is that
+1:54:51
+machine's configuration let's say this machine has 4 GB of RAM two cores of CPU 30 GB of hard disk this is your minimum
+1:54:58
+it does not matter whether you have a 500 requests per second or you have zero
+1:55:03
+requests per second you are constantly paying for this server for this particular configuration which is your
+1:55:10
+machine's minimum capacity. So if your application is something which receives constant and steady amount of requests a
+1:55:18
+very predictable flow of request then this model definitely makes sense. The traditional serverful model the server
+1:55:25
+which is always online even if there is one request it can still cater to it and it can still send a response back for
+1:55:33
+that kind of setup. This model makes a lot of sense which is typically most of our SAS applications but because of some
+1:55:41
+requirements some kind of setups where this does not make any sense which does not have very predictable amount of user
+1:55:48
+request people have come up with a new model which is called serverless. Now
+1:55:53
+simply speaking what serverless means is you do not worry about servers at all.
+1:55:59
+It's not like serverless does not include servers. They definitely include server otherwise there is no amount of
+1:56:06
+processing that can happen. We still need a machine. We still need a VM. We still need some kind of operating system
+1:56:12
+and we still need to configure our application in that operating system so that it can start responding to
+1:56:18
+requests. But the difference between serverless and a traditional architecture is you do not have to worry
+1:56:25
+about the machines itself. You do not have to worry about the operating system. You do not have to worry about
+1:56:31
+whether your server has 4 GB of RAM, 8 GB of RAM, nothing. And you do not have to worry about configuring your server
+1:56:37
+to work with your operating system or to work with your server. The only thing that you manage, the only thing that you
+1:56:44
+provide is you provide your code or in serverless terminology, we call it
+1:56:49
+functions. Particular functions which will be triggered based on particular events. These are the two core
+1:56:56
+functionalities. These are the only two things you have to worry about. These are the only two things you have to manage. The way the computing model
+1:57:03
+differs from traditional computing is let's say you get a request and there is
+1:57:08
+some kind of front here. You of course do not go to your function execution layer, your serverless layer directly.
+1:57:14
+Usually we have what we call as an API gateway here which means that it takes
+1:57:20
+HTTP calls at this point and depending on what route that we are trying to
+1:57:26
+access it spins up a particular function. So it maps routes to the functions address since we as developers
+1:57:33
+we only worry about functions and the events. So the events are these routes
+1:57:38
+and the functions are the code that we write. So API gateway works as a middleman which takes a particular user
+1:57:45
+request. If we are talking about traditional backend based request response cycle comparing with serverless
+1:57:50
+this is how it would work. Then APA gateway lives here it takes an HTTP request depending on the route it spins
+1:57:57
+up a new function. So what does it mean to spin up a new function or spin up a new uh serverless function is
+1:58:03
+traditionally what we were saying we have a server it has some amount of capacity let's say 4 GB of RAM two core
+1:58:10
+processor 30 GB hard disk etc and it is always ready to cater to any amount of requests whether it is zero request
+1:58:17
+whether it is 500 request it's always there always present always listening for requests and we are paying for this
+1:58:23
+how serverless works we do not worry about the machine's capacity or the machine at all we just Okay, if there is
+1:58:28
+a request for this route, we want to run this particular piece of code. That's all we say. Now the provider, our
+1:58:34
+serverless provider, whether it is lambda or cloudflare workers etc etc. Now they handle this machine handling
+1:58:42
+part. So when a new request arrives, let's say it is the first time you deploy your server, no machine is
+1:58:48
+provisioned for you. You just push your code and it's just there. But the first time a new request arrives or a new
+1:58:55
+event happens which needs the code running the serverless infrastructure your serverless provider it takes your
+1:59:02
+code whatever that you have provided it spins up a new instance this machine now we don't know what machine is this or
+1:59:09
+how much capacity it has or whatever any information about the machine just that our code is going to run in some machine
+1:59:16
+and it is going to send a response back and this happens only after we get a request and After we send the response
+1:59:23
+back either depending on your configuration of your serverless infrastructure provider it lives for a
+1:59:28
+few seconds let's say 3 5 seconds or 30 seconds or it goes to a pool of connections so that when the next
+1:59:35
+request comes instead of spinning a new machine an existing machine can cater to
+1:59:40
+that request that is the difference in the computing model. The second difference is the pricing model. In our
+1:59:45
+traditional servers, we always pay for our servers 24/7 cost. As long as our
+1:59:51
+server is running, we pay for that. But in serverless based setup, we only pay
+1:59:56
+for this interaction. The request, the moment our request comes here and our serverless instance spins up, whatever
+2:00:04
+processing that we do here, we only pay for that amount of time, the CPU time,
+2:00:09
+the memory time, whatever it is. The moment we send the response back, we are done with this. So our monthly cost is
+2:00:16
+only going to be a sum of all these interactions, all the milliseconds that
+2:00:22
+the CPU was actually executing our code. So which in turn saves a lot of money
+2:00:27
+because we're not paying for 24/7. Now the question is where is the catch? Since we already know no solution comes
+2:00:33
+without its own set of trade-offs. So the number one problem the number one issue that we face when it comes to
+2:00:41
+serverless computing is what we call as cold start times. Since the way serverless works is we do not have any
+2:00:48
+pre-assigned machine. We do not have any machine which is ready to take any request. We only spin up a new machine a
+2:00:54
+physical server. Does not matter the capacity of the server but we only spin up a new physical instance of a server
+2:01:01
+after getting the first request. And that instance only lives for a few more seconds until we give it back or we
+2:01:08
+close the instance forever. Because of this nature, this time which it takes to spin up a new instance, this is what we
+2:01:16
+call as a cold start time. This has always been the number one problem of using serverless technologies. Now there
+2:01:22
+has been a lot of solutions people are still inventing to get around the cold start problem of serverless. Some of the
+2:01:29
+famous ones are keeping a few instances always ready through some kind of
+2:01:35
+automated pings. Right? You automate a couple of requests from your own infrastructure so that every few seconds
+2:01:41
+you send a request so that an instance comes up to cater to that request so
+2:01:47
+that when an actual user request comes there is an instance always ready to serve to that user's request. So this
+2:01:53
+hack exists but you cannot go overboard with it. Otherwise you'll end up with
+2:01:59
+always having a few instances of your servers ready and you again start paying
+2:02:04
+for them 24/7 which completely defeats the problem of serless again. So that is
+2:02:10
+one solution that we have come up with. Second is another one which is the most
+2:02:15
+efficient one that you can say which is coming up with runtimes with minimum
+2:02:20
+cold start. Some of the largest reasons of big cold start timing is two reasons.
+2:02:25
+One is booting up a new operating system or a new VM which comes with an
+2:02:30
+operating system. Second is the language runtime. Whether it is it can be a Java application or a rust application or go
+2:02:37
+application or a NodeJS application or a Python application whatever your language is. These are the two primary
+2:02:44
+calls of cold start time. one if it is a traditional VM something like hypervisor
+2:02:50
+or VM etc etc then that takes a long time to boot up a new operating system
+2:02:56
+to prevent the OS related the VM related cold start timing has come up with this
+2:03:02
+new container technology new VM technology a new VM technology which works which is called as KVM technology
+2:03:10
+called firecrackers which is what they use for their lambdas and this has
+2:03:15
+become the indust industry standard for any kind of serverless based architecture. The second one, the second
+2:03:21
+major one you can say is Cloudflare workers. They are again one of the largest providers of serverless
+2:03:26
+computing. They use V8 isolates. Now V8 is a JavaScript runtime which you can
+2:03:32
+read more about. But V8 isolates, they provide an isolation level, a VM like
+2:03:38
+functionality where your code can run which is extremely fast. They claim that it's something like 0 to 1 millconds to
+2:03:44
+boot up a new V8 isolate. So these kinds of technology that we keep innovating they help with the cold start timing of
+2:03:52
+operating system related. The second is language. A language like JavaScript or
+2:03:57
+Python which is an interpreted language which means it does not have any kind of
+2:04:02
+compilation step. You just provide the code and the code starts running line by line. there is no pre-ompiled phase and
+2:04:09
+because of that these languages are much faster in a serverless environment compared to a language like Java which
+2:04:16
+has its own compilation JVM and all that and same for other system languages which has a compilation phase. So that
+2:04:23
+is another big factor and that is why Cloudflare workers the one of the largest providers of serverless
+2:04:29
+computing they use V8 isolates which prevents the OS booting problem and they
+2:04:34
+use JavaScript. So combined with these two they have extremely low cold start
+2:04:39
+time somewhere around 5 millconds you can say but again the cold start timings will always be there. We can never beat
+2:04:47
+the traditional serverful compute when it comes to cold start because traditional servers are always online
+2:04:53
+always online to cater to our requests. But every time we talk about serverless computing the cold start problem will
+2:04:59
+always be there because of the nature of how serverless computing works. Now second problem first was the cold start
+2:05:07
+timing. Second was limits. Most of these serverless providers levelless lambda they have some amount of limit. For
+2:05:13
+example the list lambda functions they can run for at least like 15 minutes. So if you have a long running HTTP call
+2:05:19
+something which takes a long amount of time like 30 minutes then this will fail halfway right. So most of the serverless
+2:05:26
+computing environments they have certain amount of limits on how long they can keep the request alive. Third is
+2:05:33
+statelessness. Now this is a big problem which we discuss in depth in the
+2:05:38
+serverless based video. But in short most of our setup in a traditional
+2:05:44
+server it is based on the premise that our server is stateful which means that
+2:05:50
+to interact with the database we establish TCP connections which is a active connection that we hold with our
+2:05:57
+database. Same way if we have some kind of websocket based connection that we
+2:06:02
+established with our browsers. Similarly, we have a lot of stateful behaviors associated with our
+2:06:08
+traditional servers. But the moment we are talking about serverless which because of their execution limits, they
+2:06:13
+can only be alive for a few seconds or they cannot hold any data inside the
+2:06:18
+operating system because every few seconds we are replacing the machines. We are running the same code but the
+2:06:25
+machines in which the code is running they keep getting replaced depending on the user traffic and because of all
+2:06:31
+these behaviors our architecture when it comes to serless is primarily stateless.
+2:06:37
+So all these behaviors of statefulness the TCP connections the websocket connections all of these have to be
+2:06:43
+reimagined on how they work the moment you go and start using a serverless
+2:06:48
+based architecture in your back end. So with all this when should you start
+2:06:53
+using or when should you start migrating to a serverless architecture. Now it is easy to say when should you not use a
+2:07:00
+serverless architecture which is latency sensitive applications. Latency plays a huge role something like any kind of
+2:07:07
+userfacing sensitive application like banking application or payment based applications where latency you cannot
+2:07:13
+afford any amount of latency. Then serverless does not make a lot of sense. Then comes the long running procedures.
+2:07:19
+If you have HTTP calls or websocket connections on somewhere then serverless does not make a lot of sense or
+2:07:26
+applications which require a lot of database connections then also you'll have to figure out a lot of missing
+2:07:33
+components you have to opt for a serverless database if you make your backend serverless first. So some of the
+2:07:40
+ideal use cases of serverless that we typically use is very specific operations in our workflow. One famous
+2:07:47
+one is video processing or image processing or image resizing as it is since these are tasks or jobs in our
+2:07:55
+application which is not very regular unless it is your application purely does video processing it is not very
+2:08:01
+regular. So in a typical serverlessbased architecture we can just instead of running our heavy infrastructure heavy
+2:08:08
+infrastructure which handles the video processing the image processing etc instead of paying for that 24/7 we just
+2:08:13
+keep a serverless instance and depending on when we get a request to process a new video or process a new image we can
+2:08:21
+spin up a new serverless instance and finish the task and return a response. So that is a very good use case for
+2:08:26
+serless or any kind of event based operations for example a new message
+2:08:32
+appeared in cues or any kind of file upload that I just mentioned or
+2:08:37
+something like a database changes. So if you are thinking in the context of event
+2:08:43
+triggering some kind of pipeline or event triggering some kind of operation there also serverless makes a lot of
+2:08:48
+sense. Currently the industry is somewhat overhyped when it comes to serverless. It is definitely a powerful
+2:08:54
+tool for very specific use cases but in my opinion not a universal replacement
+2:09:00
+for servers but understanding where it fits why we have come up with it how it
+2:09:06
+works and when should you use it definitely is a very good tool in your arsenal whenever you are thinking in the
+2:09:12
+context of scaling and performance. So we have covered a lot of topics in both
+2:09:19
+of these videos about scaling and performance from the fundamentals of latency and throughput through database
+2:09:26
+optimization and caching and vertical scaling horizontal scaling distributed systems and infrastructure components
+2:09:33
+that come into play like API gateways load balancers and organization practices when it comes to microservices
+2:09:39
+etc etc. So let let me summarize it. Let me give you a couple of thumb rules, a
+2:09:45
+couple of mental models that you can take away from all this information. First one is always start with a
+2:09:52
+problem. All these things, all these techniques, all these topics that we discussed in these videos, they are
+2:09:59
+primarily solutions. So even though we came from a context of what problem they solve, but still the discussions were
+2:10:07
+about solutions. So before you start reaching for solutions, you should understand where you stand with your
+2:10:14
+problem. Whether your system is actually slow or not and how slow is that you
+2:10:19
+have to actually measure your system using practices like observability, using traces, metrices, logs and
+2:10:27
+performance testing, load etc. So measuring is a very big part which answers your question where exactly your
+2:10:33
+system is slow. Which component is exactly slow in your whole system? What exactly is your bottleneck? Unless you
+2:10:40
+know the answers to these and you know the specific answer to this, you have to know that if your database is the
+Key Takeaways & Mental Models
+2:10:47
+bottleneck, then it is the bottleneck because of the absence of this particular index. It is the bottleneck
+2:10:53
+because of the absence of sharding. Unless you know the specific answers all these solutions that we talked about you
+2:11:00
+should not opt for them because when we do that that's what we call as premature optimization which is not something I
+2:11:07
+would advise so always measure first measure everything then profile trace
+2:11:12
+your requests there are tools that you can configure like Prometheus Graphana to trace every single request to find
+2:11:19
+out where your bottlenecks are or you can go with some paid service or some
+2:11:24
+managed tool something like New Relic which makes measuring your system a lot easier. And after doing all this,
+2:11:31
+understand where actually the time goes before trying to make your system faster
+2:11:36
+because the worst thing that you can do while solving your performance related
+2:11:41
+problems is solving the wrong problem or fixing the wrong bottleneck because it
+2:11:46
+gives you the impression that you have fixed your problem which in turn becomes
+2:11:51
+a much larger problem along the way. So if you want to take something from both
+2:11:56
+of these videos, this advice, measure every single interaction of your system using tools like New Relic or if you
+2:12:03
+want to go to the custom solution something like Prometheus Graphana only after you have measured every single
+2:12:09
+component of your system only after you know all the numbers. What is your average latency? What is your average
+2:12:15
+amount of errors and everything once you have all the numbers in front of you then only go for solutions only after
+2:12:21
+that go for caching go for aggressive indexing and whatever all the solutions that we discuss in this video. Second
+2:12:28
+always prefer simple solutions. What do we mean by simple solutions? One example
+2:12:34
+that we discussed just before this was the microser architecture. Now microser architecture is one of those things
+2:12:41
+which do have a lot of benefits but the complexities that they come with. It is
+2:12:46
+usually not worth switching and microservices are not what we call as a
+2:12:52
+simple solution. It can get very complicated unless you have experience dealing with and handling microservices.
+2:12:59
+So that is one example. Same way while we are discussing horizontal scaling
+2:13:04
+dealing with something like Kubernetes if you are interacting with your infra part dealing with Kubernetes is again
+2:13:10
+what we will not consider as a simple solution. So unless you have no choices
+2:13:16
+left and unless you know you definitely need this particular tool then only go for these complicated solutions
+2:13:22
+otherwise always try to stick to simple solution because they are easy to understand they are easy to debug and
+2:13:28
+they are easy to operate. So starting with a large server with a large vertical scaling based solution is
+2:13:34
+always simpler than going with like from day one of development going with a horizontal scaling based architecture.
+2:13:40
+Right? Same way indexing your database queries. Implementing proper indices for
+2:13:46
+your database query is a much simpler solution than placing a radius cache in front all of your database queries. And
+2:13:53
+a monolith is always simpler than going with a micros servicebased architecture because complexity has costs. It always
+2:14:01
+has costs. Every component that you add to a system is another component that
+2:14:06
+can fail is another component that you have to monitor. Is another component that you have to understand and operate.
+2:14:12
+So only accept complexity when simplicity is genuinely insufficient. You have no other choices. Of course,
+2:14:19
+this does not mean that you always choose the simplest possible approach. Sometimes complexity is necessary, but
+2:14:26
+you have to understand the fact that complexity is a cost and it requires
+2:14:31
+enough amount of justification before you start implementing it. Third, scale
+2:14:36
+for the problems you have. What do you mean by this? You do not need to build
+2:14:43
+for a million users on your first day of development. you probably will not ever
+2:14:48
+reach a million users. Most platforms do not make it. So build for the scale that
+2:14:54
+you currently have with some headroom for growth, keeping some amount of buffer, reasonable buffer. And as you
+2:15:00
+grow, you will learn where your bottlenecks are. As long as you have properly implemented your observability,
+2:15:08
+which means your logs, metrics, and traces. Your specific application has
+2:15:13
+its own set of specific characteristics. So generic advice from internet from
+2:15:19
+from engineering blogs that are from big companies Netflix or Facebook or Google
+2:15:26
+they might not apply to your specific situation. So learning from measuring your system is much more valuable and a
+2:15:34
+much more solid approach as compared to taking some performance engineering blog
+2:15:39
+from a big company and start implementing their solution for your systems. Which brings me to the fourth
+2:15:45
+problem and measure. Now I cannot stress this enough. Observability is one of
+2:15:50
+those components in your backend systems that you should have from day one. So in
+2:15:56
+the first point as I said that always go for the simplest solution. So this is one of those cases where you have to
+2:16:03
+make an exception. Now you might think that on your day one going for simple
+2:16:09
+logs and ignoring metrics and traces are a good way until you reach like 50,000
+2:16:16
+users or one lakh users. But from my experience, measuring your systems, which means implementing proper
+2:16:22
+production grade observability from day one always pays off. You never have to face random errors. You never have to
+2:16:29
+face random crashes in your system. You never have to guess where your system's
+2:16:34
+bottleneck is. Everything is in front of your face all the time. And as your system grows, you have enough headroom.
+2:16:41
+You get enough headsups that you can scale. You can make changes to your system. You can make changes to your
+2:16:47
+infra before they cause any kind of problems because you measure every single thing. So this is very important.
+2:16:55
+Now the last thing is mindset. Similarly as we talked about in the security video, security is a mindset. You have
+2:17:01
+to constantly learn about new threats. You have to constantly learn about new ways to secure our application. Same way
+2:17:07
+performance optimization and scaling is an ongoing learning phase. It is a
+2:17:13
+mindset and it comes from experience. You will build your systems and you will
+2:17:18
+watch your systems struggle and you will optimize and see what helps and what does not help. And over the time after a
+2:17:25
+lot of trial and errors you can say that your system can scale. Your system has
+2:17:31
+all the performance tweaks all the performance related changes all the scaling needs so that it can cater to
+2:17:38
+any amount of user traffic. At least the kind of user traffic your application gets, not the generic number based user
+2:17:46
+traffic. And a single tutorial cannot teach you all that. Your job as a
+2:17:51
+backend engineer is not to predict all kinds of problems that can happen, but to build systems that handle problems
+2:17:58
+when they do happen in a graceful manner and to develop skills so that you can
+2:18:03
+measure these things and so that you can diagnose these problems and you can resolve them quickly when they do
